@@ -94,6 +94,7 @@
     <ClCompile Include="..\src\layer007\rt_process.c" />
     <ClCompile Include="..\src\layer007\rt_properties.c" />
     <ClCompile Include="..\src\layer007\rt_select.c" />
+    <ClCompile Include="..\src\layer007\rt_thread_pool.c" />
     <ClCompile Include="..\src\rpr_internal.c" />
     <ClCompile Include="..\src\rpr_main.c" />
   </ItemGroup>
@@ -184,6 +185,7 @@
     <ClInclude Include="..\include\layer007\rt_process.h" />
     <ClInclude Include="..\include\layer007\rt_properties.h" />
     <ClInclude Include="..\include\layer007\rt_select.h" />
+    <ClInclude Include="..\include\layer007\rt_thread_pool.h" />
     <ClInclude Include="..\include\rpr.h" />
     <ClInclude Include="..\include\rpr_main.h" />
     <ClInclude Include="..\include\rpr_mem.h" />

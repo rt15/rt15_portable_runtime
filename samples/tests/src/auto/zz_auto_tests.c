@@ -77,6 +77,7 @@ rt_s zz_test_timer(void);
 rt_s zz_test_process(void);
 rt_s zz_test_properties(void);
 rt_s zz_test_select(void);
+rt_s zz_test_thread_pool(void);
 
 static rt_s zz_auto_tests_log(const rt_char8 *test, struct rt_output_stream *output_stream)
 {
@@ -251,6 +252,8 @@ rt_s zz_auto_tests(void)
 	if (RT_UNLIKELY(!zz_test_properties())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_select", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_select())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_thread_pool", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_thread_pool())) goto end;
 
 	if (RT_UNLIKELY(!output_stream->write(output_stream, "Tests successful!\n", 18)))
 		goto end;

@@ -55,6 +55,10 @@ RT_API rt_s rt_thread_safe_ring_pop(struct rt_thread_safe_ring *thread_safe_ring
  * Further calls to <tt>rt_thread_safe_ring_push</tt> will fail.<br>
  * Remaining items can be consumed by <tt>rt_thread_safe_ring_pop</tt> until *closed is RT_TRUE.
  * </p>
+ *
+ * <p>
+ * Can be called more than once.
+ * </p>
  */
 RT_API rt_s rt_thread_safe_ring_close(struct rt_thread_safe_ring *thread_safe_ring);
 

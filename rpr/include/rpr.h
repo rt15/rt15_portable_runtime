@@ -97,6 +97,7 @@ extern "C" {
 #include "layer007/rt_process.h"
 #include "layer007/rt_properties.h"
 #include "layer007/rt_select.h"
+#include "layer007/rt_thread_pool.h"
 
 #ifdef __cplusplus
 }
