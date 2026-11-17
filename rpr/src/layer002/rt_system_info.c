@@ -2,6 +2,35 @@
 
 #include "layer001/rt_os_headers.h"
 
+#ifndef RT_DEFINE_WINDOWS
+
+/**
+ * Call sysconf and make sure that errno is set in case of failure.
+ *
+ * <p>
+ * sysconf returns -1 in case of issue but sets errno only if <tt>name</tt> is invalid.<br>
+ * If there is no definite value, it returns -1 without changing errno.
+ * </p>
+ */
+static rt_s rt_system_info_sysconf(int name, long *value)
+{
+	rt_s ret = RT_FAILED;
+
+	errno = 0;
+	*value = sysconf(name);
+	if (RT_UNLIKELY(*value == -1)) {
+		if (!errno)
+			errno = ENOTSUP;
+		goto end;
+	}
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
+#endif
+
 rt_s rt_system_info_get_logical_cpu_count(rt_un *logical_cpu_count)
 {
 #ifdef RT_DEFINE_WINDOWS
@@ -20,9 +49,7 @@ rt_s rt_system_info_get_logical_cpu_count(rt_un *logical_cpu_count)
 
 #else
 
-	/* sysconf returns -1 and sets errno in case of issue. */
-	result = sysconf(_SC_NPROCESSORS_ONLN);
-	if (RT_UNLIKELY(result == -1))
+	if (RT_UNLIKELY(!rt_system_info_sysconf(_SC_NPROCESSORS_ONLN, &result)))
 		goto end;
 
 	*logical_cpu_count = (rt_un)result;
@@ -56,17 +83,11 @@ rt_s rt_system_info_get_physical_memory(rt_un64 *total_bytes, rt_un64 *available
 
 #else
 
-	/* sysconf returns -1 and sets errno in case of issue. */
-	page_size = sysconf(_SC_PAGESIZE);
-	if (RT_UNLIKELY(page_size == -1))
+	if (RT_UNLIKELY(!rt_system_info_sysconf(_SC_PAGESIZE, &page_size)))
 		goto end;
-
-	physical_pages = sysconf(_SC_PHYS_PAGES);
-	if (RT_UNLIKELY(physical_pages == -1))
+	if (RT_UNLIKELY(!rt_system_info_sysconf(_SC_PHYS_PAGES, &physical_pages)))
 		goto end;
-
-	available_physical_pages = sysconf(_SC_AVPHYS_PAGES);
-	if (RT_UNLIKELY(available_physical_pages == -1))
+	if (RT_UNLIKELY(!rt_system_info_sysconf(_SC_AVPHYS_PAGES, &available_physical_pages)))
 		goto end;
 
 	/* Cast before multiplying to avoid overflows in 32 bits processes. */
