@@ -16,6 +16,20 @@
 RT_API rt_un rt_virtual_memory_get_page_size(void);
 
 /**
+ * Retrieve the granularity of virtual memory reservations and file mapping offsets, in bytes.
+ *
+ * <p>
+ * Usually 65536 on Windows.<br>
+ * Under Linux, there is no such concept and the page size is returned.
+ * </p>
+ *
+ * <p>
+ * Use it to align the <tt>offset</tt> argument of <tt>rt_file_mapping_view_create</tt>.
+ * </p>
+ */
+RT_API rt_un rt_virtual_memory_get_allocation_granularity(void);
+
+/**
  * The resulting memory is page aligned.
  *
  * @param area RT_NULL in case of error.

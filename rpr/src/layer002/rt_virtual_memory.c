@@ -5,6 +5,11 @@
 /* Access are not synchronized but it is not big of a deal if two threads write to this variable. */
 static rt_un rt_virtual_memory_page_size;
 
+#ifdef RT_DEFINE_WINDOWS
+/* Same remark as for rt_virtual_memory_page_size. */
+static rt_un rt_virtual_memory_allocation_granularity;
+#endif
+
 rt_un rt_virtual_memory_get_page_size(void)
 {
 #ifdef RT_DEFINE_WINDOWS
@@ -21,6 +26,23 @@ rt_un rt_virtual_memory_get_page_size(void)
 #endif
 	}
 	return rt_virtual_memory_page_size;
+}
+
+rt_un rt_virtual_memory_get_allocation_granularity(void)
+{
+#ifdef RT_DEFINE_WINDOWS
+	SYSTEM_INFO system_info;
+
+	if (rt_virtual_memory_allocation_granularity == 0) {
+		/* GetSystemInfo cannot fail. */
+		GetSystemInfo(&system_info);
+		rt_virtual_memory_allocation_granularity = system_info.dwAllocationGranularity;
+	}
+	return rt_virtual_memory_allocation_granularity;
+#else
+	/* There is no allocation granularity concept under Linux, mmap works with pages. */
+	return rt_virtual_memory_get_page_size();
+#endif
 }
 
 void *rt_virtual_memory_alloc(void **area, rt_un size)

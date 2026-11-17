@@ -3,6 +3,12 @@
 #include "layer001/rt_os_headers.h"
 #include "layer002/rt_error.h"
 
+#ifdef RT_DEFINE_WINDOWS
+/* Split a size or an offset into the two DWORDs expected by Windows functions. */
+#define RT_FILE_MAPPING_HIGH_DWORD(value) ((DWORD)(((rt_un64)(value)) >> 32))
+#define RT_FILE_MAPPING_LOW_DWORD(value) ((DWORD)(value))
+#endif
+
 rt_s rt_file_mapping_create(struct rt_file_mapping *file_mapping, const rt_char *file_path, enum rt_file_mapping_right file_mapping_right, RT_LINUX_UNUSED rt_un max_size)
 {
 #ifdef RT_DEFINE_WINDOWS
@@ -10,7 +16,7 @@ rt_s rt_file_mapping_create(struct rt_file_mapping *file_mapping, const rt_char 
 	DWORD flProtect;
 	HANDLE file_handle;
 	rt_b file_handle_created = RT_FALSE;
-	DWORD file_size;
+	LARGE_INTEGER file_size;
 	HANDLE file_mapping_handle;
 	rt_b file_mapping_handle_created = RT_FALSE;
 #else
@@ -50,21 +56,29 @@ rt_s rt_file_mapping_create(struct rt_file_mapping *file_mapping, const rt_char 
 		goto end;
 	file_handle_created = RT_TRUE;
 
-	file_size = GetFileSize(file_handle, RT_NULL);
-	if (RT_UNLIKELY(file_size == INVALID_FILE_SIZE))
+	/* GetFileSizeEx returns 0 and sets last error in case of issue. */
+	if (RT_UNLIKELY(!GetFileSizeEx(file_handle, &file_size)))
 		goto end;
-	file_mapping->file_size = file_size;
+#ifdef RT_DEFINE_32
+	/* In 32 bits, rt_un cannot hold sizes of 4 GB or more. */
+	if (RT_UNLIKELY((rt_un64)file_size.QuadPart > RT_TYPE_MAX_UN)) {
+		rt_error_set_last(RT_ERROR_ARITHMETIC_OVERFLOW);
+		goto end;
+	}
+#endif
+	file_mapping->file_size = (rt_un)file_size.QuadPart;
 
 	/* Returns null and sets last error in case of issue. */
-	file_mapping_handle = CreateFileMapping(file_handle, RT_NULL, flProtect, 0, (DWORD)max_size, RT_NULL);
+	file_mapping_handle = CreateFileMapping(file_handle, RT_NULL, flProtect, RT_FILE_MAPPING_HIGH_DWORD(max_size), RT_FILE_MAPPING_LOW_DWORD(max_size), RT_NULL);
 	if (RT_UNLIKELY(!file_mapping_handle))
 		goto end;
 	file_mapping_handle_created = RT_TRUE;
 
 	file_mapping->file_handle = file_handle;
 	file_mapping->file_mapping_handle = file_mapping_handle;
-	file_mapping->initial_file_size = file_size;
-	file_mapping->max_size = max_size;
+	file_mapping->initial_file_size = file_mapping->file_size;
+	/* With a max_size of zero, the mapping has the size of the file. */
+	file_mapping->max_size = max_size ? max_size : file_mapping->file_size;
 #else
 	open_flags = O_CLOEXEC;
 	switch (file_mapping_right) {
@@ -90,7 +104,14 @@ rt_s rt_file_mapping_create(struct rt_file_mapping *file_mapping, const rt_char 
 	/* fstat returns -1 and sets errno in case of issue. */
 	if (RT_UNLIKELY(fstat(file_descriptor, &file_stat)))
 		goto end;
-	file_mapping->file_size = file_stat.st_size;
+#ifdef RT_DEFINE_32
+	/* In 32 bits, rt_un cannot hold sizes of 4 GB or more. off_t is 64 bits thanks to _FILE_OFFSET_BITS. */
+	if (RT_UNLIKELY((rt_un64)file_stat.st_size > RT_TYPE_MAX_UN)) {
+		rt_error_set_last(RT_ERROR_ARITHMETIC_OVERFLOW);
+		goto end;
+	}
+#endif
+	file_mapping->file_size = (rt_un)file_stat.st_size;
 
 	file_mapping->file_descriptor = file_descriptor;
 #endif
@@ -138,21 +159,33 @@ end:
 
 rt_s rt_file_mapping_free(struct rt_file_mapping *file_mapping)
 {
+#ifdef RT_DEFINE_WINDOWS
+	rt_un disk_file_size;
+	LARGE_INTEGER file_pointer;
+#endif
 	rt_s ret = RT_OK;
 
 #ifdef RT_DEFINE_WINDOWS
-	/* UnmapViewOfFile returns 0 and sets last error in case of issue. */
+	/* CloseHandle returns 0 and sets last error in case of issue. */
 	if (RT_UNLIKELY(!CloseHandle(file_mapping->file_mapping_handle)))
 		ret = RT_FAILED;
 
-	if (file_mapping->file_size != file_mapping->initial_file_size) {
+	/* CreateFileMapping has grown the file to max_size if it was bigger than the file. */
+	if (file_mapping->max_size > file_mapping->initial_file_size)
+		disk_file_size = file_mapping->max_size;
+	else
+		disk_file_size = file_mapping->initial_file_size;
 
-		/* SetFilePointer returns INVALID_SET_FILE_POINTER and sets last error in case of issue. */
-		if (RT_UNLIKELY(SetFilePointer(file_mapping->file_handle, (LONG)file_mapping->file_size, RT_NULL, FILE_BEGIN) == INVALID_SET_FILE_POINTER))
+	if (file_mapping->file_size != disk_file_size) {
+
+		file_pointer.QuadPart = (LONGLONG)file_mapping->file_size;
+
+		/* SetFilePointerEx returns 0 and sets last error in case of issue. */
+		if (RT_UNLIKELY(!SetFilePointerEx(file_mapping->file_handle, file_pointer, RT_NULL, FILE_BEGIN)))
 			ret = RT_FAILED;
 
 		if (ret) {
-			/* SetEndOfFile returns -1 and sets last error in case of issue. */
+			/* SetEndOfFile returns 0 and sets last error in case of issue. */
 			if (RT_UNLIKELY(!SetEndOfFile(file_mapping->file_handle)))
 				ret = RT_FAILED;
 		}
@@ -206,7 +239,7 @@ rt_s rt_file_mapping_view_create(struct rt_file_mapping_view *file_mapping_view,
 	}
 
 	/* Returns null and sets last error in case of issue. */
-	area = MapViewOfFile(file_mapping->file_mapping_handle, dwDesiredAccess, 0, (DWORD)offset, view_size);
+	area = MapViewOfFile(file_mapping->file_mapping_handle, dwDesiredAccess, RT_FILE_MAPPING_HIGH_DWORD(offset), RT_FILE_MAPPING_LOW_DWORD(offset), view_size);
 	if (RT_UNLIKELY(!area))
 		goto end;
 
@@ -244,13 +277,17 @@ end:
 	return ret;
 }
 
-rt_s rt_file_mapping_view_flush(RT_UNUSED struct rt_file_mapping_view *file_mapping_view, void *area, rt_un size)
+rt_s rt_file_mapping_view_flush(RT_LINUX_UNUSED struct rt_file_mapping_view *file_mapping_view, void *area, rt_un size)
 {
 	rt_s ret = RT_FAILED;
 
 #ifdef RT_DEFINE_WINDOWS
 	/* FlushViewOfFile returns 0 and sets last error in case of issue. */
 	if (RT_UNLIKELY(!FlushViewOfFile(area, size)))
+		goto end;
+
+	/* FlushFileBuffers returns 0 and sets last error in case of issue. */
+	if (RT_UNLIKELY(!FlushFileBuffers(file_mapping_view->file_mapping->file_handle)))
 		goto end;
 #else
 	/* msync returns -1 and sets errno in case of issue. */
