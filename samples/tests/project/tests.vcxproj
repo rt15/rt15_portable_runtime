@@ -76,6 +76,7 @@
     <ClCompile Include="..\src\auto\zz_test_sortable_array.c" />
     <ClCompile Include="..\src\auto\zz_test_spinlock.c" />
     <ClCompile Include="..\src\auto\zz_test_static_heap.c" />
+    <ClCompile Include="..\src\auto\zz_test_system_info.c" />
     <ClCompile Include="..\src\auto\zz_test_thread.c" />
     <ClCompile Include="..\src\auto\zz_test_thread_pool.c" />
     <ClCompile Include="..\src\auto\zz_test_thread_safe_ring.c" />

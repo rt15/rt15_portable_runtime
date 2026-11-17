@@ -17,6 +17,7 @@ rt_s zz_test_quick_sort(void);
 rt_s zz_test_shared_mutex(void);
 rt_s zz_test_sleep(void);
 rt_s zz_test_slurp(void);
+rt_s zz_test_system_info(void);
 rt_s zz_test_virtual_memory(void);
 
 /* Layer 003. */
@@ -142,6 +143,8 @@ rt_s zz_auto_tests(void)
 	if (RT_UNLIKELY(!zz_test_sleep())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_slurp", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_slurp())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_system_info", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_system_info())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_virtual_memory", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_virtual_memory())) goto end;
 
