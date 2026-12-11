@@ -162,6 +162,42 @@ rt_b rt_large_un_add_un64(const struct rt_large_un *large_un1, rt_un64 un2, stru
 	return ret;
 }
 
+rt_b rt_large_un_sub(const struct rt_large_un *large_un1, const struct rt_large_un *large_un2, struct rt_large_un *result)
+{
+	rt_un64 borrow = 0;
+	rt_un64 difference;
+	rt_un i;
+	rt_b ret;
+
+	for (i = 0; i < RT_LARGE_UN_LIMBS_COUNT; i++) {
+		difference = large_un1->limbs[i] - borrow;
+		borrow = difference > large_un1->limbs[i];
+		/* If the previous line borrowed, difference is 2^64 - 1 and cannot borrow again, so borrow stays at most 1. */
+		borrow += difference < large_un2->limbs[i];
+		result->limbs[i] = difference - large_un2->limbs[i];
+	}
+
+	ret = borrow ? RT_TRUE : RT_FALSE;
+	return ret;
+}
+
+rt_b rt_large_un_sub_un64(const struct rt_large_un *large_un1, rt_un64 un2, struct rt_large_un *result)
+{
+	rt_un64 borrow = un2;
+	rt_un64 difference;
+	rt_un i;
+	rt_b ret;
+
+	for (i = 0; i < RT_LARGE_UN_LIMBS_COUNT; i++) {
+		difference = large_un1->limbs[i] - borrow;
+		borrow = difference > large_un1->limbs[i];
+		result->limbs[i] = difference;
+	}
+
+	ret = borrow ? RT_TRUE : RT_FALSE;
+	return ret;
+}
+
 rt_b rt_large_un_mul(const struct rt_large_un *large_un1, const struct rt_large_un *large_un2, struct rt_large_un *result)
 {
 	/* Product accumulated locally as result can point to an operand. */

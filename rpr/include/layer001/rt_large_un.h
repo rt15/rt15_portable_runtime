@@ -43,6 +43,28 @@ RT_API rt_b rt_large_un_add(const struct rt_large_un *large_un1, const struct rt
 RT_API rt_b rt_large_un_add_un64(const struct rt_large_un *large_un1, rt_un64 un2, struct rt_large_un *result);
 
 /**
+ * Subtract <tt>large_un2</tt> from <tt>large_un1</tt> and store the result in <tt>result</tt>.
+ *
+ * <p>
+ * <tt>result</tt> can safely point to an operand.
+ * </p>
+ *
+ * @return RT_TRUE if the result wrapped modulo 2^256 (<tt>large_un1</tt> was less than <tt>large_un2</tt>).
+ */
+RT_API rt_b rt_large_un_sub(const struct rt_large_un *large_un1, const struct rt_large_un *large_un2, struct rt_large_un *result);
+
+/**
+ * Subtract <tt>un2</tt> from <tt>large_un1</tt> and store the result in <tt>result</tt>.
+ *
+ * <p>
+ * <tt>result</tt> can safely point to <tt>large_un1</tt>.
+ * </p>
+ *
+ * @return RT_TRUE if the result wrapped modulo 2^256 (<tt>large_un1</tt> was less than <tt>un2</tt>).
+ */
+RT_API rt_b rt_large_un_sub_un64(const struct rt_large_un *large_un1, rt_un64 un2, struct rt_large_un *result);
+
+/**
  * Multiply <tt>large_un1</tt> by <tt>large_un2</tt> and store the result in <tt>result</tt>.
  *
  * <p>
