@@ -26,6 +26,7 @@ extern "C" {
 #include "layer002/rt_event.h"
 #include "layer002/rt_get_process_id.h"
 #include "layer002/rt_io_device.h"
+#include "layer002/rt_large_n.h"
 #include "layer002/rt_memory_input_stream.h"
 #include "layer002/rt_quick_sort.h"
 #include "layer002/rt_shared_mutex.h"

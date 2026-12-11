@@ -311,6 +311,37 @@ end:
 	return ret;
 }
 
+rt_s rt_char8_append_large_n(const struct rt_large_n *value, rt_un base, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+{
+	rt_un initial_buffer_size = *buffer_size;
+	rt_s ret = RT_FAILED;
+
+	if (RT_UNLIKELY(base < 2 || base > 36))
+		goto end;
+
+	if (value->negative) {
+		if (RT_UNLIKELY(!rt_char8_append_char('-', buffer, buffer_capacity, buffer_size)))
+			goto end;
+	}
+
+	if (RT_UNLIKELY(!rt_char8_append_large_un(&value->magnitude, base, buffer, buffer_capacity, buffer_size)))
+		goto end;
+
+	ret = RT_OK;
+end:
+	if (RT_UNLIKELY(!ret)) {
+		/* Remove the minus sign if any and add a zero terminating character if possible. */
+		*buffer_size = initial_buffer_size;
+		if (buffer_capacity) {
+			if (*buffer_size >= buffer_capacity)
+				*buffer_size = buffer_capacity - 1;
+			buffer[*buffer_size] = 0;
+		}
+	}
+
+	return ret;
+}
+
 static rt_f32 rt_char8_base_get_power_of_ten32(rt_n exponent)
 {
 	rt_un i;
@@ -791,6 +822,45 @@ rt_s rt_char8_convert_to_large_un_with_size(const rt_char8 *str, rt_un str_size,
 	}
 
 	RT_MEMORY_COPY(&local_result, result, sizeof(local_result));
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
+rt_s rt_char8_convert_to_large_n(const rt_char8 *str, struct rt_large_n *result)
+{
+	return rt_char8_convert_to_large_n_with_size(str, rt_char8_get_size(str), result);
+}
+
+rt_s rt_char8_convert_to_large_n_with_size(const rt_char8 *str, rt_un str_size, struct rt_large_n *result)
+{
+	struct rt_large_un magnitude;
+	rt_b negative;
+	rt_un offset;
+	rt_s ret = RT_FAILED;
+
+	if (RT_UNLIKELY(!str_size)) {
+		/* The string is empty. */
+		rt_large_n_create(result, 0);
+		rt_error_set_last(RT_ERROR_BAD_ARGUMENTS);
+		goto end;
+	}
+
+	negative = (str[0] == '-');
+	offset = negative ? 1 : 0;
+
+	if (RT_UNLIKELY(str_size == offset)) {
+		/* The string is only a minus sign. */
+		rt_error_set_last(RT_ERROR_BAD_ARGUMENTS);
+		goto end;
+	}
+
+	if (RT_UNLIKELY(!rt_char8_convert_to_large_un_with_size(&str[offset], str_size - offset, &magnitude)))
+		goto end;
+
+	/* "-0" gives zero, which is not negative. */
+	rt_large_n_create_from_large_un(result, &magnitude, negative);
 
 	ret = RT_OK;
 end:

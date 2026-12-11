@@ -4,6 +4,7 @@
 #include "layer000/rt_types.h"
 #include "layer001/rt_eol.h"
 #include "layer001/rt_large_un.h"
+#include "layer002/rt_large_n.h"
 
 /**
  * @file
@@ -128,6 +129,17 @@ RT_API rt_s rt_char_append_n(rt_n value, rt_un base, rt_char *buffer, rt_un buff
  */
 RT_API rt_s rt_char_append_large_un(const struct rt_large_un *value, rt_un base, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size);
 
+/**
+ * <p>
+ * Always write a zero terminating character if <tt>buffer_size</tt> is greater than 0.<br>
+ * On failure, <tt>buffer_size</tt> is not increased.
+ * </p>
+ *
+ * @param base Between 2 and 36, both included.
+ * @param buffer_size The number of characters in the buffer (in/out parameter).
+ */
+RT_API rt_s rt_char_append_large_n(const struct rt_large_n *value, rt_un base, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size);
+
 RT_API rt_s rt_char_append_f32(rt_f32 value, rt_un decimal_count, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size);
 
 RT_API rt_s rt_char_append_f64(rt_f64 value, rt_un decimal_count, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size);
@@ -199,6 +211,26 @@ RT_API rt_s rt_char_convert_to_large_un(const rt_char *str, struct rt_large_un *
  * </p>
  */
 RT_API rt_s rt_char_convert_to_large_un_with_size(const rt_char *str, rt_un str_size, struct rt_large_un *result);
+
+/**
+ * Convert a string of decimal digits, optionally preceded by a minus sign, into a large signed integer.
+ *
+ * <p>
+ * Unlike <tt>rt_char_convert_to_n</tt>, this function checks for overflows (RT_ERROR_ARITHMETIC_OVERFLOW).<br>
+ * <tt>result</tt> is not modified if the string is not empty and the conversion fails.
+ * </p>
+ */
+RT_API rt_s rt_char_convert_to_large_n(const rt_char *str, struct rt_large_n *result);
+
+/**
+ * Convert <tt>str_size</tt> characters, decimal digits optionally preceded by a minus sign, into a large signed integer.
+ *
+ * <p>
+ * Unlike <tt>rt_char_convert_to_n_with_size</tt>, this function checks for overflows (RT_ERROR_ARITHMETIC_OVERFLOW).<br>
+ * <tt>result</tt> is not modified if the string is not empty and the conversion fails.
+ * </p>
+ */
+RT_API rt_s rt_char_convert_to_large_n_with_size(const rt_char *str, rt_un str_size, struct rt_large_n *result);
 
 /**
  *
