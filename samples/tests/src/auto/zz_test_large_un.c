@@ -387,6 +387,7 @@ rt_s zz_test_large_un(void)
 	struct rt_large_un one;
 	struct rt_large_un two;
 	struct rt_large_un max;
+	struct rt_large_un value;
 	rt_s ret = RT_FAILED;
 
 	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("11111111111111111111111111111111111111111111111111111111111111111111111111111"), &large_un1))) goto end;
@@ -416,6 +417,13 @@ rt_s zz_test_large_un(void)
 
 	if (RT_UNLIKELY(rt_large_un_is_zero(&one))) goto end;
 	if (RT_UNLIKELY(!rt_large_un_is_zero(&zero))) goto end;
+
+	rt_large_un_create(&value, 0);
+	if (RT_UNLIKELY(rt_large_un_compare(&value, &zero))) goto end;
+	rt_large_un_create(&value, 1);
+	if (RT_UNLIKELY(rt_large_un_compare(&value, &one))) goto end;
+	rt_large_un_create(&value, RT_TYPE_MAX_UN64);
+	if (RT_UNLIKELY(rt_large_un_compare(&value, &large_un4))) goto end;
 
 	if (RT_UNLIKELY(large_un3.limbs[0])) goto end;
 	if (RT_UNLIKELY(large_un3.limbs[1] != 1)) goto end;

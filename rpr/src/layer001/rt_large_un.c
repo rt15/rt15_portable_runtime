@@ -126,6 +126,15 @@ static rt_un64 rt_large_un_div_limbs(rt_un64 high, rt_un64 low, rt_un64 divisor,
 #endif
 }
 
+void rt_large_un_create(struct rt_large_un *large_un, rt_un64 value)
+{
+	rt_un i;
+
+	large_un->limbs[0] = value;
+	for (i = 1; i < RT_LARGE_UN_LIMBS_COUNT; i++)
+		large_un->limbs[i] = 0;
+}
+
 rt_b rt_large_un_add(const struct rt_large_un *large_un1, const struct rt_large_un *large_un2, struct rt_large_un *result)
 {
 	rt_un64 carry = 0;
@@ -303,11 +312,8 @@ void rt_large_un_div(const struct rt_large_un *large_un1, const struct rt_large_
 
 	if (divisor_size == 1) {
 		local_remainder = rt_large_un_div_un64(large_un1, large_un2->limbs[0], quotient);
-		if (remainder) {
-			remainder->limbs[0] = local_remainder;
-			for (i = 1; i < RT_LARGE_UN_LIMBS_COUNT; i++)
-				remainder->limbs[i] = 0;
-		}
+		if (remainder)
+			rt_large_un_create(remainder, local_remainder);
 		return;
 	}
 

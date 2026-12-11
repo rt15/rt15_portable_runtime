@@ -21,6 +21,11 @@ struct rt_large_un {
 };
 
 /**
+ * Initialize <tt>large_un</tt> with <tt>value</tt>.
+ */
+RT_API void rt_large_un_create(struct rt_large_un *large_un, rt_un64 value);
+
+/**
  * Add <tt>large_un1</tt> and <tt>large_un2</tt> and store the result in <tt>result</tt>.
  *
  * <p>
