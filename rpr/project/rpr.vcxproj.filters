@@ -28,11 +28,11 @@
     <ClCompile Include="..\src\layer002\rt_virtual_memory.c">
       <Filter>src\layer002</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer003\rt_char.c">
-      <Filter>src\layer003</Filter>
+    <ClCompile Include="..\src\layer004\rt_char.c">
+      <Filter>src\layer004</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer003\rt_char8.c">
-      <Filter>src\layer003</Filter>
+    <ClCompile Include="..\src\layer004\rt_char8.c">
+      <Filter>src\layer004</Filter>
     </ClCompile>
     <ClCompile Include="..\src\layer003\rt_env_var.c">
       <Filter>src\layer003</Filter>
@@ -46,14 +46,14 @@
     <ClCompile Include="..\src\layer003\rt_thread.c">
       <Filter>src\layer003</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer004\rt_file_path.c">
-      <Filter>src\layer004</Filter>
+    <ClCompile Include="..\src\layer005\rt_file_path.c">
+      <Filter>src\layer005</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer004\rt_base64.c">
-      <Filter>src\layer004</Filter>
+    <ClCompile Include="..\src\layer005\rt_base64.c">
+      <Filter>src\layer005</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer004\rt_command_line_args.c">
-      <Filter>src\layer004</Filter>
+    <ClCompile Include="..\src\layer005\rt_command_line_args.c">
+      <Filter>src\layer005</Filter>
     </ClCompile>
     <ClCompile Include="..\src\layer003\rt_file.c">
       <Filter>src\layer003</Filter>
@@ -61,20 +61,20 @@
     <ClCompile Include="..\src\layer004\rt_random.c">
       <Filter>src\layer004</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer005\rt_file_system.c">
-      <Filter>src\layer005</Filter>
+    <ClCompile Include="..\src\layer006\rt_file_system.c">
+      <Filter>src\layer006</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer005\rt_temp_file.c">
-      <Filter>src\layer005</Filter>
+    <ClCompile Include="..\src\layer006\rt_temp_file.c">
+      <Filter>src\layer006</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer004\rt_os_version.c">
-      <Filter>src\layer004</Filter>
+    <ClCompile Include="..\src\layer005\rt_os_version.c">
+      <Filter>src\layer005</Filter>
     </ClCompile>
     <ClCompile Include="..\src\layer004\rt_static_heap.c">
       <Filter>src\layer004</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer005\rt_env_vars.c">
-      <Filter>src\layer005</Filter>
+    <ClCompile Include="..\src\layer006\rt_env_vars.c">
+      <Filter>src\layer006</Filter>
     </ClCompile>
     <ClCompile Include="..\src\layer005\rt_console.c">
       <Filter>src\layer005</Filter>
@@ -103,8 +103,8 @@
     <ClCompile Include="..\src\layer002\rt_slurp.c">
       <Filter>src\layer002</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer004\rt_encoding.c">
-      <Filter>src\layer004</Filter>
+    <ClCompile Include="..\src\layer005\rt_encoding.c">
+      <Filter>src\layer005</Filter>
     </ClCompile>
     <ClCompile Include="..\src\layer004\rt_small_file.c">
       <Filter>src\layer004</Filter>
@@ -121,20 +121,20 @@
     <ClCompile Include="..\src\layer005\rt_sortable_array.c">
       <Filter>src\layer005</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer004\rt_url.c">
-      <Filter>src\layer004</Filter>
-    </ClCompile>
-    <ClCompile Include="..\src\layer005\rt_socket_address.c">
+    <ClCompile Include="..\src\layer005\rt_url.c">
       <Filter>src\layer005</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer006\rt_socket.c">
+    <ClCompile Include="..\src\layer006\rt_socket_address.c">
       <Filter>src\layer006</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer007\rt_select.c">
+    <ClCompile Include="..\src\layer007\rt_socket.c">
       <Filter>src\layer007</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer004\rt_address.c">
-      <Filter>src\layer004</Filter>
+    <ClCompile Include="..\src\layer008\rt_select.c">
+      <Filter>src\layer008</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\layer005\rt_address.c">
+      <Filter>src\layer005</Filter>
     </ClCompile>
     <ClCompile Include="..\src\layer005\rt_list.c">
       <Filter>src\layer005</Filter>
@@ -142,14 +142,14 @@
     <ClCompile Include="..\src\layer005\rt_hash_table.c">
       <Filter>src\layer005</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer005\rt_unicode_code_point.c">
-      <Filter>src\layer005</Filter>
+    <ClCompile Include="..\src\layer006\rt_unicode_code_point.c">
+      <Filter>src\layer006</Filter>
     </ClCompile>
     <ClCompile Include="..\src\layer003\rt_read_lines.c">
       <Filter>src\layer003</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer005\rt_deduce_encoding.c">
-      <Filter>src\layer005</Filter>
+    <ClCompile Include="..\src\layer006\rt_deduce_encoding.c">
+      <Filter>src\layer006</Filter>
     </ClCompile>
     <ClCompile Include="..\src\layer002\rt_buffered_input_stream.c">
       <Filter>src\layer002</Filter>
@@ -157,11 +157,11 @@
     <ClCompile Include="..\src\layer002\rt_buffered_output_stream.c">
       <Filter>src\layer002</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer004\rt_uuid.c">
-      <Filter>src\layer004</Filter>
-    </ClCompile>
-    <ClCompile Include="..\src\layer005\rt_check_rpr.c">
+    <ClCompile Include="..\src\layer005\rt_uuid.c">
       <Filter>src\layer005</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\layer006\rt_check_rpr.c">
+      <Filter>src\layer006</Filter>
     </ClCompile>
     <ClCompile Include="..\src\layer002\rt_thread_local_storage.c">
       <Filter>src\layer002</Filter>
@@ -172,8 +172,8 @@
     <ClCompile Include="..\src\layer007\rt_last_error_message.c">
       <Filter>src\layer007</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer006\rt_process_file.c">
-      <Filter>src\layer006</Filter>
+    <ClCompile Include="..\src\layer007\rt_process_file.c">
+      <Filter>src\layer007</Filter>
     </ClCompile>
     <ClCompile Include="..\src\layer006\rt_console8.c">
       <Filter>src\layer006</Filter>
@@ -205,11 +205,11 @@
     <ClCompile Include="..\src\layer002\rt_system_info.c">
       <Filter>src\layer002</Filter>
     </ClCompile>
-    <ClCompile Include="..\src\layer006\rt_properties_parser.c">
-      <Filter>src\layer006</Filter>
-    </ClCompile>
-    <ClCompile Include="..\src\layer007\rt_properties.c">
+    <ClCompile Include="..\src\layer007\rt_properties_parser.c">
       <Filter>src\layer007</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\layer008\rt_properties.c">
+      <Filter>src\layer008</Filter>
     </ClCompile>
     <ClCompile Include="..\src\layer003\rt_condition_variable.c">
       <Filter>src\layer003</Filter>
@@ -288,11 +288,11 @@
     <ClInclude Include="..\include\layer002\rt_virtual_memory.h">
       <Filter>include\layer002</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer003\rt_char.h">
-      <Filter>include\layer003</Filter>
+    <ClInclude Include="..\include\layer004\rt_char.h">
+      <Filter>include\layer004</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer003\rt_char8.h">
-      <Filter>include\layer003</Filter>
+    <ClInclude Include="..\include\layer004\rt_char8.h">
+      <Filter>include\layer004</Filter>
     </ClInclude>
     <ClInclude Include="..\include\layer003\rt_env_var.h">
       <Filter>include\layer003</Filter>
@@ -306,17 +306,17 @@
     <ClInclude Include="..\include\layer003\rt_thread.h">
       <Filter>include\layer003</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer004\rt_file_path.h">
-      <Filter>include\layer004</Filter>
-    </ClInclude>
-    <ClInclude Include="..\include\layer004\rt_base64.h">
-      <Filter>include\layer004</Filter>
-    </ClInclude>
-    <ClInclude Include="..\include\layer004\rt_command_line_args.h">
-      <Filter>include\layer004</Filter>
-    </ClInclude>
-    <ClInclude Include="..\include\layer005\rt_temp_file.h">
+    <ClInclude Include="..\include\layer005\rt_file_path.h">
       <Filter>include\layer005</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\layer005\rt_base64.h">
+      <Filter>include\layer005</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\layer005\rt_command_line_args.h">
+      <Filter>include\layer005</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\layer006\rt_temp_file.h">
+      <Filter>include\layer006</Filter>
     </ClInclude>
     <ClInclude Include="..\include\layer004\rt_random.h">
       <Filter>include\layer004</Filter>
@@ -324,17 +324,17 @@
     <ClInclude Include="..\include\layer003\rt_file.h">
       <Filter>include\layer003</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer005\rt_file_system.h">
-      <Filter>include\layer005</Filter>
+    <ClInclude Include="..\include\layer006\rt_file_system.h">
+      <Filter>include\layer006</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer004\rt_os_version.h">
-      <Filter>include\layer004</Filter>
+    <ClInclude Include="..\include\layer005\rt_os_version.h">
+      <Filter>include\layer005</Filter>
     </ClInclude>
     <ClInclude Include="..\include\layer004\rt_static_heap.h">
       <Filter>include\layer004</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer005\rt_env_vars.h">
-      <Filter>include\layer005</Filter>
+    <ClInclude Include="..\include\layer006\rt_env_vars.h">
+      <Filter>include\layer006</Filter>
     </ClInclude>
     <ClInclude Include="..\include\layer005\rt_console.h">
       <Filter>include\layer005</Filter>
@@ -363,8 +363,8 @@
     <ClInclude Include="..\include\layer002\rt_slurp.h">
       <Filter>include\layer002</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer004\rt_encoding.h">
-      <Filter>include\layer004</Filter>
+    <ClInclude Include="..\include\layer005\rt_encoding.h">
+      <Filter>include\layer005</Filter>
     </ClInclude>
     <ClInclude Include="..\include\layer004\rt_small_file.h">
       <Filter>include\layer004</Filter>
@@ -384,20 +384,20 @@
     <ClInclude Include="..\include\layer005\rt_sortable_array.h">
       <Filter>include\layer005</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer004\rt_url.h">
-      <Filter>include\layer004</Filter>
-    </ClInclude>
-    <ClInclude Include="..\include\layer005\rt_socket_address.h">
+    <ClInclude Include="..\include\layer005\rt_url.h">
       <Filter>include\layer005</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer006\rt_socket.h">
+    <ClInclude Include="..\include\layer006\rt_socket_address.h">
       <Filter>include\layer006</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer007\rt_select.h">
+    <ClInclude Include="..\include\layer007\rt_socket.h">
       <Filter>include\layer007</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer004\rt_address.h">
-      <Filter>include\layer004</Filter>
+    <ClInclude Include="..\include\layer008\rt_select.h">
+      <Filter>include\layer008</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\layer005\rt_address.h">
+      <Filter>include\layer005</Filter>
     </ClInclude>
     <ClInclude Include="..\include\layer005\rt_list.h">
       <Filter>include\layer005</Filter>
@@ -408,8 +408,8 @@
     <ClInclude Include="..\include\layer005\rt_hash_table.h">
       <Filter>include\layer005</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer005\rt_unicode_code_point.h">
-      <Filter>include\layer005</Filter>
+    <ClInclude Include="..\include\layer006\rt_unicode_code_point.h">
+      <Filter>include\layer006</Filter>
     </ClInclude>
     <ClInclude Include="..\include\layer001\rt_eol.h">
       <Filter>include\layer001</Filter>
@@ -417,8 +417,8 @@
     <ClInclude Include="..\include\layer003\rt_read_lines.h">
       <Filter>include\layer003</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer005\rt_deduce_encoding.h">
-      <Filter>include\layer005</Filter>
+    <ClInclude Include="..\include\layer006\rt_deduce_encoding.h">
+      <Filter>include\layer006</Filter>
     </ClInclude>
     <ClInclude Include="..\include\layer002\rt_buffered_input_stream.h">
       <Filter>include\layer002</Filter>
@@ -426,11 +426,11 @@
     <ClInclude Include="..\include\layer002\rt_buffered_output_stream.h">
       <Filter>include\layer002</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer004\rt_uuid.h">
-      <Filter>include\layer004</Filter>
-    </ClInclude>
-    <ClInclude Include="..\include\layer005\rt_check_rpr.h">
+    <ClInclude Include="..\include\layer005\rt_uuid.h">
       <Filter>include\layer005</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\layer006\rt_check_rpr.h">
+      <Filter>include\layer006</Filter>
     </ClInclude>
     <ClInclude Include="..\include\layer002\rt_thread_local_storage.h">
       <Filter>include\layer002</Filter>
@@ -441,8 +441,8 @@
     <ClInclude Include="..\include\layer007\rt_last_error_message.h">
       <Filter>include\layer007</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer006\rt_process_file.h">
-      <Filter>include\layer006</Filter>
+    <ClInclude Include="..\include\layer007\rt_process_file.h">
+      <Filter>include\layer007</Filter>
     </ClInclude>
     <ClInclude Include="..\include\layer006\rt_console8.h">
       <Filter>include\layer006</Filter>
@@ -483,11 +483,11 @@
     <ClInclude Include="..\include\layer002\rt_system_info.h">
       <Filter>include\layer002</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\layer006\rt_properties_parser.h">
-      <Filter>include\layer006</Filter>
-    </ClInclude>
-    <ClInclude Include="..\include\layer007\rt_properties.h">
+    <ClInclude Include="..\include\layer007\rt_properties_parser.h">
       <Filter>include\layer007</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\layer008\rt_properties.h">
+      <Filter>include\layer008</Filter>
     </ClInclude>
     <ClInclude Include="..\include\layer003\rt_condition_variable.h">
       <Filter>include\layer003</Filter>
@@ -571,6 +571,12 @@
     </Filter>
     <Filter Include="src\layer007">
       <UniqueIdentifier>{5955379e-633f-44b5-b27a-858d9a4ac93e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="include\layer008">
+      <UniqueIdentifier>{5bf28b41-3c61-4807-89f8-cbbc646d8cd4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\layer008">
+      <UniqueIdentifier>{1cfe166e-a539-4480-9ff3-cff1cce8c959}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

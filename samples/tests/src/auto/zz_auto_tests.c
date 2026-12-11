@@ -23,8 +23,6 @@ rt_s zz_test_system_info(void);
 rt_s zz_test_virtual_memory(void);
 
 /* Layer 003. */
-rt_s zz_test_char(void);
-rt_s zz_test_char8(void);
 rt_s zz_test_condition_variable(void);
 rt_s zz_test_date(void);
 rt_s zz_test_env_var(void);
@@ -41,46 +39,50 @@ rt_s zz_test_spinlock(void);
 rt_s zz_test_thread(void);
 
 /* Layer 004. */
-rt_s zz_test_address(void);
 rt_s zz_test_array(void);
-rt_s zz_test_base64(void);
-rt_s zz_test_command_line_args(void);
-rt_s zz_test_encoding(void);
-rt_s zz_test_file_path(void);
+rt_s zz_test_char(void);
+rt_s zz_test_char8(void);
 rt_s zz_test_memory_output_stream(void);
 rt_s zz_test_monotonic_clock(void);
-rt_s zz_test_os_version(void);
 rt_s zz_test_random(void);
 rt_s zz_test_readers_writer_mutex(void);
 rt_s zz_test_small_file(void);
 rt_s zz_test_static_heap(void);
 rt_s zz_test_time(void);
+
+/* Layer 005. */
+rt_s zz_test_address(void);
+rt_s zz_test_base64(void);
+rt_s zz_test_command_line_args(void);
+rt_s zz_test_encoding(void);
+rt_s zz_test_file_path(void);
+rt_s zz_test_hash_table(void);
+rt_s zz_test_list(void);
+rt_s zz_test_os_version(void);
+rt_s zz_test_ring(void);
+rt_s zz_test_sortable_array(void);
 rt_s zz_test_url(void);
 rt_s zz_test_uuid(void);
 
-/* Layer 005. */
+/* Layer 006. */
 rt_s zz_test_deduce_encoding(void);
 rt_s zz_test_env_vars(void);
-rt_s zz_test_file_system(void);
-rt_s zz_test_hash_table(void);
-rt_s zz_test_list(void);
-rt_s zz_test_ring(void);
-rt_s zz_test_socket_address(void);
-rt_s zz_test_sortable_array(void);
-rt_s zz_test_unicode_code_point(void);
-
-/* Layer 006. */
 rt_s zz_test_error_message(void);
-rt_s zz_test_properties_parser(void);
-rt_s zz_test_socket(void);
+rt_s zz_test_file_system(void);
+rt_s zz_test_socket_address(void);
 rt_s zz_test_thread_safe_ring(void);
 rt_s zz_test_timer(void);
+rt_s zz_test_unicode_code_point(void);
 
 /* Layer 007. */
 rt_s zz_test_process(void);
+rt_s zz_test_properties_parser(void);
+rt_s zz_test_socket(void);
+rt_s zz_test_thread_pool(void);
+
+/* Layer 008. */
 rt_s zz_test_properties(void);
 rt_s zz_test_select(void);
-rt_s zz_test_thread_pool(void);
 
 static rt_s zz_auto_tests_log(const rt_char8 *test, struct rt_output_stream *output_stream)
 {
@@ -155,10 +157,6 @@ rt_s zz_auto_tests(void)
 	if (RT_UNLIKELY(!zz_test_virtual_memory())) goto end;
 
 	/* Layer 003. */
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_char", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_char())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_char8", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_char8())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_condition_variable", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_condition_variable())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_date", output_stream))) goto end;
@@ -189,24 +187,16 @@ rt_s zz_auto_tests(void)
 	if (RT_UNLIKELY(!zz_test_thread())) goto end;
 
 	/* Layer 004. */
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_address", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_address())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_array", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_array())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_base64", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_base64())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_command_line_args", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_command_line_args())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_encoding", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_encoding())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_file_path", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_file_path())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_char", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_char())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_char8", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_char8())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_memory_output_stream", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_memory_output_stream())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_monotonic_clock", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_monotonic_clock())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_os_version", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_os_version())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_random", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_random())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_readers_writer_mutex", output_stream))) goto end;
@@ -217,52 +207,66 @@ rt_s zz_auto_tests(void)
 	if (RT_UNLIKELY(!zz_test_static_heap())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_time", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_time())) goto end;
+
+	/* Layer 005. */
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_address", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_address())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_base64", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_base64())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_command_line_args", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_command_line_args())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_encoding", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_encoding())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_file_path", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_file_path())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_hash_table", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_hash_table())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_list", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_list())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_os_version", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_os_version())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_ring", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_ring())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_sortable_array", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_sortable_array())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_url", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_url())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_uuid", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_uuid())) goto end;
 
-	/* Layer 005. */
+	/* Layer 006. */
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_deduce_encoding", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_deduce_encoding())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_env_vars", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_env_vars())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_file_system", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_file_system())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_hash_table", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_hash_table())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_list", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_list())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_ring", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_ring())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_socket_address", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_socket_address())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_sortable_array", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_sortable_array())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_unicode_code_point", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_unicode_code_point())) goto end;
-
-	/* Layer 006. */
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_error_message", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_error_message())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_properties_parser", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_properties_parser())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_socket", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_socket())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_file_system", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_file_system())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_socket_address", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_socket_address())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_thread_safe_ring", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_thread_safe_ring())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_timer", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_timer())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_unicode_code_point", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_unicode_code_point())) goto end;
 
 	/* Layer 007. */
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_process", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_process())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_properties_parser", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_properties_parser())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_socket", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_socket())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_thread_pool", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_thread_pool())) goto end;
+
+	/* Layer 008. */
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_properties", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_properties())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_select", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_select())) goto end;
-	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_thread_pool", output_stream))) goto end;
-	if (RT_UNLIKELY(!zz_test_thread_pool())) goto end;
 
 	if (RT_UNLIKELY(!output_stream->write(output_stream, "Tests successful!\n", 18)))
 		goto end;

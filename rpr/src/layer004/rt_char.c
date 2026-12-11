@@ -1,4 +1,4 @@
-#include "layer003/rt_char8.h"
+#include "layer004/rt_char.h"
 
 #include "layer001/rt_double.h"
 #include "layer001/rt_float.h"
@@ -6,38 +6,38 @@
 #include "layer002/rt_error.h"
 
 #ifdef RT_DEFINE_32
-#define RT_CHAR8_FNV_OFFSET_BASIS 2166136261u
-#define RT_CHAR8_FNV_PRIME 16777619u
+#define RT_CHAR_FNV_OFFSET_BASIS 2166136261u
+#define RT_CHAR_FNV_PRIME 16777619u
 #else
-#define RT_CHAR8_FNV_OFFSET_BASIS 14695981039346656037ull
-#define RT_CHAR8_FNV_PRIME 1099511628211ull
+#define RT_CHAR_FNV_OFFSET_BASIS 14695981039346656037ull
+#define RT_CHAR_FNV_PRIME 1099511628211ull
 #endif
 
 /* 10^19, the largest power of 10 that fits in a rt_un64. */
-#define RT_CHAR8_LARGE_UN_CHUNK_MULTIPLIER 10000000000000000000ull
+#define RT_CHAR_LARGE_UN_CHUNK_MULTIPLIER 10000000000000000000ull
 
-rt_b rt_char8_equals(const rt_char8 *str1, rt_un str1_size, const rt_char8 *str2, rt_un str2_size)
+rt_b rt_char_equals(const rt_char *str1, rt_un str1_size, const rt_char *str2, rt_un str2_size)
 {
 	rt_b ret;
 
 	if (str1_size != str2_size) {
 		ret = RT_FALSE;
 	} else {
-		ret = !RT_MEMORY_COMPARE(str1, str2, str1_size * sizeof(rt_char8));
+		ret = !RT_MEMORY_COMPARE(str1, str2, str1_size * sizeof(rt_char));
 	}
 	return ret;
 }
 
-rt_n rt_char8_compare(const rt_char8 *str1, const rt_char8 *str2)
+rt_n rt_char_compare(const rt_char *str1, const rt_char *str2)
 {
 	while (*str1 && (*str1 == *str2)) {
 		str1++;
 		str2++;
 	}
-	return *(rt_uchar8*)str1 - *(rt_uchar8*)str2;
+	return *(rt_uchar*)str1 - *(rt_uchar*)str2;
 }
 
-rt_s rt_char8_append(const rt_char8 *suffix, rt_un suffix_size, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+rt_s rt_char_append(const rt_char *suffix, rt_un suffix_size, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
 {
 	rt_un local_buffer_size = *buffer_size;
 	rt_un copy_size;
@@ -62,7 +62,7 @@ rt_s rt_char8_append(const rt_char8 *suffix, rt_un suffix_size, rt_char8 *buffer
 		}
 	}
 
-	RT_MEMORY_COPY(suffix, &buffer[local_buffer_size], copy_size * sizeof(rt_char8));
+	RT_MEMORY_COPY(suffix, &buffer[local_buffer_size], copy_size * sizeof(rt_char));
 	local_buffer_size += copy_size;
 	buffer[local_buffer_size] = 0;
 	*buffer_size = local_buffer_size;
@@ -76,7 +76,7 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_append_char(rt_char8 character, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+rt_s rt_char_append_char(rt_char character, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
 {
 	rt_un local_buffer_size = *buffer_size;
 	rt_s ret;
@@ -98,7 +98,7 @@ rt_s rt_char8_append_char(rt_char8 character, rt_char8 *buffer, rt_un buffer_cap
 	return ret;
 }
 
-rt_s rt_char8_copy(const rt_char8 *str, rt_un str_size, rt_char8 *buffer, rt_un buffer_capacity)
+rt_s rt_char_copy(const rt_char *str, rt_un str_size, rt_char *buffer, rt_un buffer_capacity)
 {
 	rt_un copy_size;
 	rt_s ret = RT_FAILED;
@@ -118,7 +118,7 @@ rt_s rt_char8_copy(const rt_char8 *str, rt_un str_size, rt_char8 *buffer, rt_un 
 		}
 	}
 
-	RT_MEMORY_COPY(str, buffer, copy_size * sizeof(rt_char8));
+	RT_MEMORY_COPY(str, buffer, copy_size * sizeof(rt_char));
 	buffer[copy_size] = 0;
 
 	/* The string has been truncated. */
@@ -130,9 +130,9 @@ end:
 	return ret;
 }
 
-rt_un rt_char8_get_size(const rt_char8 *str)
+rt_un rt_char_get_size(const rt_char *str)
 {
-	const rt_char8 *in_str;
+	const rt_char *in_str;
 	rt_un ret;
 
 	in_str = str;
@@ -143,10 +143,10 @@ rt_un rt_char8_get_size(const rt_char8 *str)
 	return ret;
 }
 
-rt_s rt_char8_append_un(rt_un value, rt_un base, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+rt_s rt_char_append_un(rt_un value, rt_un base, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
 {
 	rt_un previous_value;
-	rt_char8 tmp_char;
+	rt_char tmp_char;
 	rt_un i, j;
 	rt_s ret = RT_FAILED;
 
@@ -158,7 +158,7 @@ rt_s rt_char8_append_un(rt_un value, rt_un base, rt_char8 *buffer, rt_un buffer_
 	while (i < buffer_capacity - 1) {
 		previous_value = value;
 		value = value / base;
-		buffer[i] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"[previous_value - value * base];
+		buffer[i] = _R("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ")[previous_value - value * base];
 		i++;
 		if (!value)
 			break;
@@ -190,11 +190,11 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_append_n(rt_n value, rt_un base, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+rt_s rt_char_append_n(rt_n value, rt_un base, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
 {
 	rt_n local_value;
 	rt_n previous_value;
-	rt_char8 tmp_char;
+	rt_char tmp_char;
 	rt_un i, j;
 	rt_s ret = RT_FAILED;
 
@@ -207,7 +207,7 @@ rt_s rt_char8_append_n(rt_n value, rt_un base, rt_char8 *buffer, rt_un buffer_ca
 	while (i < buffer_capacity - 1) {
 		previous_value = local_value;
 		local_value = local_value / (rt_n)base;
-		buffer[i] = "ZYXWVUTSRQPONMLKJIHGFEDCBA9876543210123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"[35 + (previous_value - local_value * base)];
+		buffer[i] = _R("ZYXWVUTSRQPONMLKJIHGFEDCBA9876543210123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ")[35 + (previous_value - local_value * base)];
 		i++;
 		if (!local_value)
 			break;
@@ -245,7 +245,7 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_append_large_un(const struct rt_large_un *value, rt_un base, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+rt_s rt_char_append_large_un(const struct rt_large_un *value, rt_un base, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
 {
 	struct rt_large_un local_value;
 	rt_un64 chunk_divisor;
@@ -253,7 +253,7 @@ rt_s rt_char8_append_large_un(const struct rt_large_un *value, rt_un base, rt_ch
 	rt_un64 chunk;
 	rt_un64 previous_chunk;
 	rt_b last_chunk;
-	rt_char8 tmp_char;
+	rt_char tmp_char;
 	rt_un i, j, k;
 	rt_s ret = RT_FAILED;
 
@@ -282,7 +282,7 @@ rt_s rt_char8_append_large_un(const struct rt_large_un *value, rt_un base, rt_ch
 				goto end;
 			previous_chunk = chunk;
 			chunk = chunk / base;
-			buffer[i] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"[previous_chunk - chunk * base];
+			buffer[i] = _R("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ")[previous_chunk - chunk * base];
 			i++;
 		}
 	} while (!last_chunk);
@@ -311,7 +311,7 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_append_large_n(const struct rt_large_n *value, rt_un base, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+rt_s rt_char_append_large_n(const struct rt_large_n *value, rt_un base, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
 {
 	rt_un initial_buffer_size = *buffer_size;
 	rt_s ret = RT_FAILED;
@@ -320,11 +320,11 @@ rt_s rt_char8_append_large_n(const struct rt_large_n *value, rt_un base, rt_char
 		goto end;
 
 	if (value->negative) {
-		if (RT_UNLIKELY(!rt_char8_append_char('-', buffer, buffer_capacity, buffer_size)))
+		if (RT_UNLIKELY(!rt_char_append_char(_R('-'), buffer, buffer_capacity, buffer_size)))
 			goto end;
 	}
 
-	if (RT_UNLIKELY(!rt_char8_append_large_un(&value->magnitude, base, buffer, buffer_capacity, buffer_size)))
+	if (RT_UNLIKELY(!rt_char_append_large_un(&value->magnitude, base, buffer, buffer_capacity, buffer_size)))
 		goto end;
 
 	ret = RT_OK;
@@ -342,7 +342,7 @@ end:
 	return ret;
 }
 
-static rt_f32 rt_char8_base_get_power_of_ten32(rt_n exponent)
+static rt_f32 rt_char_base_get_power_of_ten32(rt_n exponent)
 {
 	rt_un i;
 	rt_f32 ret;
@@ -389,7 +389,7 @@ static rt_f32 rt_char8_base_get_power_of_ten32(rt_n exponent)
 	return ret;
 }
 
-static rt_f64 rt_char8_base_get_power_of_ten64(rt_n exponent)
+static rt_f64 rt_char_base_get_power_of_ten64(rt_n exponent)
 {
 	rt_un i;
 	rt_f64 ret;
@@ -436,10 +436,10 @@ static rt_f64 rt_char8_base_get_power_of_ten64(rt_n exponent)
 	return ret;
 }
 
-rt_s rt_char8_append_f32(rt_f32 value, rt_un decimal_count, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+rt_s rt_char_append_f32(rt_f32 value, rt_un decimal_count, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
 {
 	rt_f32 local_value;
-	rt_char8 local_buffer[64];
+	rt_char local_buffer[64];
 	rt_un local_buffer_size;
 	rt_n integer_part;
 	rt_f32 decimal_part;
@@ -447,11 +447,11 @@ rt_s rt_char8_append_f32(rt_f32 value, rt_un decimal_count, rt_char8 *buffer, rt
 	rt_s ret = RT_FAILED;
 
 	if (RT_FLOAT_EQUALS(value, 0.0f)) {
-		if (RT_UNLIKELY(!rt_char8_append_char('0', buffer, buffer_capacity, buffer_size)))
+		if (RT_UNLIKELY(!rt_char_append_char(_R('0'), buffer, buffer_capacity, buffer_size)))
 			goto end;
 	} else {
 		if (value < 0) {
-			if (RT_UNLIKELY(!rt_char8_append_char('-', buffer, buffer_capacity, buffer_size)))
+			if (RT_UNLIKELY(!rt_char_append_char(_R('-'), buffer, buffer_capacity, buffer_size)))
 				goto end;
 			local_value = -value;
 		} else {
@@ -461,43 +461,43 @@ rt_s rt_char8_append_f32(rt_f32 value, rt_un decimal_count, rt_char8 *buffer, rt
 		if (!decimal_count) {
 
 			integer_part = RT_FLOAT_ROUND(local_value);
-			if (RT_UNLIKELY(!rt_char8_append_n(integer_part, 10, buffer, buffer_capacity, buffer_size)))
+			if (RT_UNLIKELY(!rt_char_append_n(integer_part, 10, buffer, buffer_capacity, buffer_size)))
 				goto end;
 
 		} else {
 
 			integer_part = (rt_n32)local_value;
-			if (RT_UNLIKELY(!rt_char8_append_n(integer_part, 10, buffer, buffer_capacity, buffer_size)))
+			if (RT_UNLIKELY(!rt_char_append_n(integer_part, 10, buffer, buffer_capacity, buffer_size)))
 				goto end;
 
 			decimal_part = local_value - (rt_f32)integer_part;
 
-			decimal_part = decimal_part * rt_char8_base_get_power_of_ten32(decimal_count);
+			decimal_part = decimal_part * rt_char_base_get_power_of_ten32(decimal_count);
 
 			if (decimal_part > RT_FLOAT_EPSILON) {
 
 				/* Avoid 0.499999 stuff. */
 				decimal_part += RT_FLOAT_EPSILON;
 
-				if (RT_UNLIKELY(!rt_char8_append_char('.', buffer, buffer_capacity, buffer_size)))
+				if (RT_UNLIKELY(!rt_char_append_char(_R('.'), buffer, buffer_capacity, buffer_size)))
 					goto end;
 
 				local_buffer_size = 0;
-				if (RT_UNLIKELY(!rt_char8_append_un(RT_FLOAT_ROUND(decimal_part), 10, local_buffer, 64, &local_buffer_size)))
+				if (RT_UNLIKELY(!rt_char_append_un(RT_FLOAT_ROUND(decimal_part), 10, local_buffer, 64, &local_buffer_size)))
 					goto end;
 
 				for (i = local_buffer_size; i < decimal_count; i++) {
-					if (RT_UNLIKELY(!rt_char8_append_char('0', buffer, buffer_capacity, buffer_size)))
+					if (RT_UNLIKELY(!rt_char_append_char(_R('0'), buffer, buffer_capacity, buffer_size)))
 						goto end;
 				}
 
-				if (RT_UNLIKELY(!rt_char8_append(local_buffer, local_buffer_size, buffer, buffer_capacity, buffer_size)))
+				if (RT_UNLIKELY(!rt_char_append(local_buffer, local_buffer_size, buffer, buffer_capacity, buffer_size)))
 					goto end;
 
-				while (buffer[*buffer_size - 1] == '0') {
+				while (buffer[*buffer_size - 1] == _R('0')) {
 					(*buffer_size)--;
 				}
-				if (buffer[*buffer_size - 1] == '.')
+				if (buffer[*buffer_size - 1] == _R('.'))
 					(*buffer_size)--;
 
 				buffer[*buffer_size] = 0;
@@ -510,10 +510,10 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_append_f64(rt_f64 value, rt_un decimal_count, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+rt_s rt_char_append_f64(rt_f64 value, rt_un decimal_count, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
 {
 	rt_f64 local_value;
-	rt_char8 local_buffer[64];
+	rt_char local_buffer[64];
 	rt_un local_buffer_size;
 	rt_n integer_part;
 	rt_f64 decimal_part;
@@ -521,11 +521,11 @@ rt_s rt_char8_append_f64(rt_f64 value, rt_un decimal_count, rt_char8 *buffer, rt
 	rt_s ret = RT_FAILED;
 
 	if (RT_DOUBLE_EQUALS(value, 0.0)) {
-		if (RT_UNLIKELY(!rt_char8_append_char('0', buffer, buffer_capacity, buffer_size)))
+		if (RT_UNLIKELY(!rt_char_append_char(_R('0'), buffer, buffer_capacity, buffer_size)))
 			goto end;
 	} else {
 		if (value < 0) {
-			if (RT_UNLIKELY(!rt_char8_append_char('-', buffer, buffer_capacity, buffer_size)))
+			if (RT_UNLIKELY(!rt_char_append_char(_R('-'), buffer, buffer_capacity, buffer_size)))
 				goto end;
 			local_value = -value;
 		} else {
@@ -535,43 +535,43 @@ rt_s rt_char8_append_f64(rt_f64 value, rt_un decimal_count, rt_char8 *buffer, rt
 		if (!decimal_count) {
 
 			integer_part = RT_DOUBLE_ROUND(local_value);
-			if (RT_UNLIKELY(!rt_char8_append_n(integer_part, 10, buffer, buffer_capacity, buffer_size)))
+			if (RT_UNLIKELY(!rt_char_append_n(integer_part, 10, buffer, buffer_capacity, buffer_size)))
 				goto end;
 
 		} else {
 
 			integer_part = (rt_n)local_value;
-			if (RT_UNLIKELY(!rt_char8_append_n(integer_part, 10, buffer, buffer_capacity, buffer_size)))
+			if (RT_UNLIKELY(!rt_char_append_n(integer_part, 10, buffer, buffer_capacity, buffer_size)))
 				goto end;
 
 			decimal_part = local_value - (rt_f64)integer_part;
 
-			decimal_part = decimal_part * rt_char8_base_get_power_of_ten64(decimal_count);
+			decimal_part = decimal_part * rt_char_base_get_power_of_ten64(decimal_count);
 
 			if (decimal_part > RT_DOUBLE_EPSILON) {
 
 				/* Avoid 0.499999 stuff. */
 				decimal_part += RT_DOUBLE_EPSILON;
 
-				if (RT_UNLIKELY(!rt_char8_append_char('.', buffer, buffer_capacity, buffer_size)))
+				if (RT_UNLIKELY(!rt_char_append_char(_R('.'), buffer, buffer_capacity, buffer_size)))
 					goto end;
 
 				local_buffer_size = 0;
-				if (RT_UNLIKELY(!rt_char8_append_un(RT_DOUBLE_ROUND(decimal_part), 10, local_buffer, 64, &local_buffer_size)))
+				if (RT_UNLIKELY(!rt_char_append_un(RT_DOUBLE_ROUND(decimal_part), 10, local_buffer, 64, &local_buffer_size)))
 					goto end;
 
 				for (i = local_buffer_size; i < decimal_count; i++) {
-					if (RT_UNLIKELY(!rt_char8_append_char('0', buffer, buffer_capacity, buffer_size)))
+					if (RT_UNLIKELY(!rt_char_append_char(_R('0'), buffer, buffer_capacity, buffer_size)))
 						goto end;
 				}
 
-				if (RT_UNLIKELY(!rt_char8_append(local_buffer, local_buffer_size, buffer, buffer_capacity, buffer_size)))
+				if (RT_UNLIKELY(!rt_char_append(local_buffer, local_buffer_size, buffer, buffer_capacity, buffer_size)))
 					goto end;
 
-				while (buffer[*buffer_size - 1] == '0') {
+				while (buffer[*buffer_size - 1] == _R('0')) {
 					(*buffer_size)--;
 				}
-				if (buffer[*buffer_size - 1] == '.')
+				if (buffer[*buffer_size - 1] == _R('.'))
 					(*buffer_size)--;
 
 				buffer[*buffer_size] = 0;
@@ -584,15 +584,15 @@ end:
 	return ret;
 }
 
-rt_un rt_char8_fast_lower(rt_char8 *str)
+rt_un rt_char_fast_lower(rt_char *str)
 {
-	rt_char8 current_char;
+	rt_char current_char;
 	rt_un ret;
 
 	ret = 0;
 	while (str[ret]) {
 		current_char = str[ret];
-		if (current_char >= 'A' && current_char <= 'Z') {
+		if (current_char >= _R('A') && current_char <= _R('Z')) {
 			str[ret] = current_char + 32;
 		}
 		ret++;
@@ -600,15 +600,15 @@ rt_un rt_char8_fast_lower(rt_char8 *str)
 	return ret;
 }
 
-rt_un rt_char8_fast_upper(rt_char8 *str)
+rt_un rt_char_fast_upper(rt_char *str)
 {
-	rt_char8 current_char;
+	rt_char current_char;
 	rt_un ret;
 
 	ret = 0;
 	while (str[ret]) {
 		current_char = str[ret];
-		if (current_char >= 'a' && current_char <= 'z') {
+		if (current_char >= _R('a') && current_char <= _R('z')) {
 			str[ret] = current_char - 32;
 		}
 		ret++;
@@ -616,9 +616,9 @@ rt_un rt_char8_fast_upper(rt_char8 *str)
 	return ret;
 }
 
-rt_s rt_char8_convert_to_un(const rt_char8 *str, rt_un *result)
+rt_s rt_char_convert_to_un(const rt_char *str, rt_un *result)
 {
-	rt_char8 character;
+	rt_char character;
 	rt_un local_result = 0;
 	rt_un i = 0;
 	rt_s ret = RT_FAILED;
@@ -628,11 +628,11 @@ rt_s rt_char8_convert_to_un(const rt_char8 *str, rt_un *result)
 		if (!character)
 			break;
 
-		if (RT_UNLIKELY((character < '0') || (character > '9'))) {
+		if (RT_UNLIKELY((character < _R('0')) || (character > _R('9')))) {
 			rt_error_set_last(RT_ERROR_BAD_ARGUMENTS);
 			goto end;
 		} else {
-			local_result = local_result * 10 + character - '0';
+			local_result = local_result * 10 + character - _R('0');
 		}
 		i++;
 	}
@@ -650,9 +650,9 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_convert_to_un_with_size(const rt_char8 *str, rt_un str_size, rt_un *result)
+rt_s rt_char_convert_to_un_with_size(const rt_char *str, rt_un str_size, rt_un *result)
 {
-	rt_char8 character;
+	rt_char character;
 	rt_un local_result = 0;
 	rt_un i;
 	rt_s ret = RT_FAILED;
@@ -667,11 +667,11 @@ rt_s rt_char8_convert_to_un_with_size(const rt_char8 *str, rt_un str_size, rt_un
 	for (i = 0; i < str_size; i++) {
 		character = str[i];
 
-		if (RT_UNLIKELY((character < '0') || (character > '9'))) {
+		if (RT_UNLIKELY((character < _R('0')) || (character > _R('9')))) {
 			rt_error_set_last(RT_ERROR_BAD_ARGUMENTS);
 			goto end;
 		} else {
-			local_result = local_result * 10 + character - '0';
+			local_result = local_result * 10 + character - _R('0');
 		}
 	}
 
@@ -682,15 +682,15 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_convert_to_n(const rt_char8 *str, rt_n *result)
+rt_s rt_char_convert_to_n(const rt_char *str, rt_n *result)
 {
 	rt_b negative;
-	rt_char8 character;
+	rt_char character;
 	rt_n local_result = 0;
 	rt_un i = 0;
 	rt_s ret = RT_FAILED;
 
-	if (str[0] == '-') {
+	if (str[0] == _R('-')) {
 		negative = RT_TRUE;
 		str = &str[1];
 	} else {
@@ -709,11 +709,11 @@ rt_s rt_char8_convert_to_n(const rt_char8 *str, rt_n *result)
 		if (!character)
 			break;
 
-		if (RT_UNLIKELY((character < '0') || (character > '9'))) {
+		if (RT_UNLIKELY((character < _R('0')) || (character > _R('9')))) {
 			rt_error_set_last(RT_ERROR_BAD_ARGUMENTS);
 			goto end;
 		} else {
-			local_result = local_result * 10 + character - '0';
+			local_result = local_result * 10 + character - _R('0');
 		}
 		i++;
 	}
@@ -728,10 +728,10 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_convert_to_n_with_size(const rt_char8 *str, rt_un str_size, rt_n *result)
+rt_s rt_char_convert_to_n_with_size(const rt_char *str, rt_un str_size, rt_n *result)
 {
 	rt_b negative;
-	rt_char8 character;
+	rt_char character;
 	rt_n local_result = 0;
 	rt_un i;
 	rt_s ret = RT_FAILED;
@@ -758,11 +758,11 @@ rt_s rt_char8_convert_to_n_with_size(const rt_char8 *str, rt_un str_size, rt_n *
 	for (i = (negative) ? 1 : 0; i < str_size; i++) {
 		character = str[i];
 
-		if (RT_UNLIKELY((character < '0') || (character > '9'))) {
+		if (RT_UNLIKELY((character < _R('0')) || (character > _R('9')))) {
 			rt_error_set_last(RT_ERROR_BAD_ARGUMENTS);
 			goto end;
 		} else {
-			local_result = local_result * 10 + character - '0';
+			local_result = local_result * 10 + character - _R('0');
 		}
 	}
 
@@ -776,15 +776,15 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_convert_to_large_un(const rt_char8 *str, struct rt_large_un *result)
+rt_s rt_char_convert_to_large_un(const rt_char *str, struct rt_large_un *result)
 {
-	return rt_char8_convert_to_large_un_with_size(str, rt_char8_get_size(str), result);
+	return rt_char_convert_to_large_un_with_size(str, rt_char_get_size(str), result);
 }
 
-rt_s rt_char8_convert_to_large_un_with_size(const rt_char8 *str, rt_un str_size, struct rt_large_un *result)
+rt_s rt_char_convert_to_large_un_with_size(const rt_char *str, rt_un str_size, struct rt_large_un *result)
 {
 	struct rt_large_un local_result;
-	rt_char8 character;
+	rt_char character;
 	rt_un64 chunk = 0;
 	rt_un64 chunk_multiplier = 1;
 	rt_un i;
@@ -803,14 +803,14 @@ rt_s rt_char8_convert_to_large_un_with_size(const rt_char8 *str, rt_un str_size,
 	for (i = 0; i < str_size; i++) {
 		character = str[i];
 
-		if (RT_UNLIKELY((character < '0') || (character > '9'))) {
+		if (RT_UNLIKELY((character < _R('0')) || (character > _R('9')))) {
 			rt_error_set_last(RT_ERROR_BAD_ARGUMENTS);
 			goto end;
 		}
-		chunk = chunk * 10 + character - '0';
+		chunk = chunk * 10 + character - _R('0');
 		chunk_multiplier *= 10;
 
-		if (chunk_multiplier == RT_CHAR8_LARGE_UN_CHUNK_MULTIPLIER || i == str_size - 1) {
+		if (chunk_multiplier == RT_CHAR_LARGE_UN_CHUNK_MULTIPLIER || i == str_size - 1) {
 			if (RT_UNLIKELY(rt_large_un_mul_un64(&local_result, chunk_multiplier, &local_result) ||
 			                rt_large_un_add_un64(&local_result, chunk, &local_result))) {
 				rt_error_set_last(RT_ERROR_ARITHMETIC_OVERFLOW);
@@ -828,12 +828,12 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_convert_to_large_n(const rt_char8 *str, struct rt_large_n *result)
+rt_s rt_char_convert_to_large_n(const rt_char *str, struct rt_large_n *result)
 {
-	return rt_char8_convert_to_large_n_with_size(str, rt_char8_get_size(str), result);
+	return rt_char_convert_to_large_n_with_size(str, rt_char_get_size(str), result);
 }
 
-rt_s rt_char8_convert_to_large_n_with_size(const rt_char8 *str, rt_un str_size, struct rt_large_n *result)
+rt_s rt_char_convert_to_large_n_with_size(const rt_char *str, rt_un str_size, struct rt_large_n *result)
 {
 	struct rt_large_un magnitude;
 	rt_b negative;
@@ -847,7 +847,7 @@ rt_s rt_char8_convert_to_large_n_with_size(const rt_char8 *str, rt_un str_size, 
 		goto end;
 	}
 
-	negative = (str[0] == '-');
+	negative = (str[0] == _R('-'));
 	offset = negative ? 1 : 0;
 
 	if (RT_UNLIKELY(str_size == offset)) {
@@ -856,7 +856,7 @@ rt_s rt_char8_convert_to_large_n_with_size(const rt_char8 *str, rt_un str_size, 
 		goto end;
 	}
 
-	if (RT_UNLIKELY(!rt_char8_convert_to_large_un_with_size(&str[offset], str_size - offset, &magnitude)))
+	if (RT_UNLIKELY(!rt_char_convert_to_large_un_with_size(&str[offset], str_size - offset, &magnitude)))
 		goto end;
 
 	/* "-0" gives zero, which is not negative. */
@@ -867,9 +867,9 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_convert_hex_to_un(const rt_char8 *str, rt_un *result)
+rt_s rt_char_convert_hex_to_un(const rt_char *str, rt_un *result)
 {
-	rt_char8 character;
+	rt_char character;
 	rt_un local_result = 0;
 	rt_uchar8 byte;
 	rt_un i = 0;
@@ -880,12 +880,12 @@ rt_s rt_char8_convert_hex_to_un(const rt_char8 *str, rt_un *result)
 		if (!character)
 			break;
 
-		if (character >= '0' && character <= '9') {
-			byte = character - '0';
-		} else if (character >= 'a' && character <= 'f') {
-			byte = character - 'a' + 10;
-		} else if (character >= 'A' && character <= 'F') {
-			byte = character - 'A' + 10;
+		if (character >= _R('0') && character <= _R('9')) {
+			byte = character - _R('0');
+		} else if (character >= _R('a') && character <= _R('f')) {
+			byte = character - _R('a') + 10;
+		} else if (character >= _R('A') && character <= _R('F')) {
+			byte = character - _R('A') + 10;
 		} else {
 			rt_error_set_last(RT_ERROR_BAD_ARGUMENTS);
 			goto end;
@@ -910,9 +910,9 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_convert_hex_to_un_with_size(const rt_char8 *str, rt_un str_size, rt_un *result)
+rt_s rt_char_convert_hex_to_un_with_size(const rt_char *str, rt_un str_size, rt_un *result)
 {
-	rt_char8 character;
+	rt_char character;
 	rt_un local_result = 0;
 	rt_uchar8 byte;
 	rt_un i;
@@ -928,12 +928,12 @@ rt_s rt_char8_convert_hex_to_un_with_size(const rt_char8 *str, rt_un str_size, r
 	for (i = 0; i < str_size; i++) {
 		character = str[i];
 
-		if (character >= '0' && character <= '9') {
-			byte = character - '0';
-		} else if (character >= 'a' && character <= 'f') {
-			byte = character - 'a' + 10;
-		} else if (character >= 'A' && character <= 'F') {
-			byte = character - 'A' + 10;
+		if (character >= _R('0') && character <= _R('9')) {
+			byte = character - _R('0');
+		} else if (character >= _R('a') && character <= _R('f')) {
+			byte = character - _R('a') + 10;
+		} else if (character >= _R('A') && character <= _R('F')) {
+			byte = character - _R('A') + 10;
 		} else {
 			rt_error_set_last(RT_ERROR_BAD_ARGUMENTS);
 			goto end;
@@ -950,31 +950,31 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_append_hex(const rt_char8 *data, rt_un size, rt_un item_size,
-	const rt_char8 *prefix, rt_un prefix_size,
-	const rt_char8 *separator, rt_un separator_size,
+rt_s rt_char_append_hex(const rt_char8 *data, rt_un size, rt_un item_size,
+	const rt_char *prefix, rt_un prefix_size,
+	const rt_char *separator, rt_un separator_size,
 	rt_b uppercase,
-	rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+	rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
 {
-	const rt_char8 *letters;
+	const rt_char *letters;
 	rt_uchar8 byte;
-	rt_char8 byte_chars[2];
+	rt_char byte_chars[2];
 	rt_un i, j;
 	rt_s ret = RT_FAILED;
 
 	if (uppercase)
-		letters = "0123456789ABCDEF";
+		letters = _R("0123456789ABCDEF");
 	else
-		letters = "0123456789abcdef";
+		letters = _R("0123456789abcdef");
 
 	for (i = 0; i < size; i++) {
 		if (i && separator_size) {
-			if (RT_UNLIKELY(!rt_char8_append(separator, separator_size, buffer, buffer_capacity, buffer_size)))
+			if (RT_UNLIKELY(!rt_char_append(separator, separator_size, buffer, buffer_capacity, buffer_size)))
 				goto end;
 		}
 
 		if (prefix_size) {
-			if (RT_UNLIKELY(!rt_char8_append(prefix, prefix_size, buffer, buffer_capacity, buffer_size)))
+			if (RT_UNLIKELY(!rt_char_append(prefix, prefix_size, buffer, buffer_capacity, buffer_size)))
 				goto end;
 		}
 
@@ -982,7 +982,7 @@ rt_s rt_char8_append_hex(const rt_char8 *data, rt_un size, rt_un item_size,
 			byte = data[(i + 1) * item_size - j - 1];
 			byte_chars[0] = letters[byte >> 4];
 			byte_chars[1] = letters[byte & 0x0F];
-			if (RT_UNLIKELY(!rt_char8_append(byte_chars, 2, buffer, buffer_capacity, buffer_size)))
+			if (RT_UNLIKELY(!rt_char_append(byte_chars, 2, buffer, buffer_capacity, buffer_size)))
 				goto end;
 		}
 	}
@@ -992,16 +992,16 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_convert_to_f32(const rt_char8 *str, rt_f32 *result)
+rt_s rt_char_convert_to_f32(const rt_char *str, rt_f32 *result)
 {
 	rt_b negative;
-	const rt_char8 *local_str;
+	const rt_char *local_str;
 	rt_un dot_index;
 	rt_n integer_part;
 	rt_n decimal_part;
 	rt_s ret = RT_FAILED;
 
-	if (str[0] == '-') {
+	if (str[0] == _R('-')) {
 		negative = RT_TRUE;
 		local_str = &str[1];
 	} else {
@@ -1011,7 +1011,7 @@ rt_s rt_char8_convert_to_f32(const rt_char8 *str, rt_f32 *result)
 
 	dot_index = 0;
 	while (RT_TRUE) {
-		if (local_str[dot_index] == '.')
+		if (local_str[dot_index] == _R('.'))
 			break;
 		if (!local_str[dot_index])
 			break;
@@ -1020,18 +1020,18 @@ rt_s rt_char8_convert_to_f32(const rt_char8 *str, rt_f32 *result)
 	if (local_str[dot_index]) {
 		/* We found a dot. */
 
-		if (RT_UNLIKELY(!rt_char8_convert_to_n_with_size(local_str, dot_index, &integer_part)))
+		if (RT_UNLIKELY(!rt_char_convert_to_n_with_size(local_str, dot_index, &integer_part)))
 			goto end;
-		if (RT_UNLIKELY(!rt_char8_convert_to_n(&local_str[dot_index + 1], &decimal_part)))
+		if (RT_UNLIKELY(!rt_char_convert_to_n(&local_str[dot_index + 1], &decimal_part)))
 			goto end;
 
 		/* Possible loss of data here. */
 		*result = (rt_f32)integer_part;
-		*result += decimal_part / rt_char8_base_get_power_of_ten32(rt_char8_get_size(&local_str[dot_index + 1]));
+		*result += decimal_part / rt_char_base_get_power_of_ten32(rt_char_get_size(&local_str[dot_index + 1]));
 	} else {
 		/* No dot, we convert the whole string as integer. */
 
-		if (RT_UNLIKELY(!rt_char8_convert_to_n(local_str, &integer_part)))
+		if (RT_UNLIKELY(!rt_char_convert_to_n(local_str, &integer_part)))
 			goto end;
 		/* Possible loss of data here. */
 		*result = (rt_f32)integer_part;
@@ -1045,10 +1045,10 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_convert_to_f32_with_size(const rt_char8 *str, rt_un str_size, rt_f32 *result)
+rt_s rt_char_convert_to_f32_with_size(const rt_char *str, rt_un str_size, rt_f32 *result)
 {
 	rt_b negative;
-	const rt_char8 *local_str;
+	const rt_char *local_str;
 	rt_un local_str_size;
 	rt_un dot_index;
 	rt_n integer_part;
@@ -1061,7 +1061,7 @@ rt_s rt_char8_convert_to_f32_with_size(const rt_char8 *str, rt_un str_size, rt_f
 		goto end;
 	}
 
-	if (str[0] == '-') {
+	if (str[0] == _R('-')) {
 		negative = RT_TRUE;
 		local_str = &str[1];
 		local_str_size = str_size - 1;
@@ -1073,7 +1073,7 @@ rt_s rt_char8_convert_to_f32_with_size(const rt_char8 *str, rt_un str_size, rt_f
 
 	dot_index = RT_TYPE_MAX_UN;
 	for (i = 0; i < local_str_size; i++) {
-		if (local_str[i] == '.') {
+		if (local_str[i] == _R('.')) {
 			dot_index = i;
 			break;
 		}
@@ -1082,20 +1082,20 @@ rt_s rt_char8_convert_to_f32_with_size(const rt_char8 *str, rt_un str_size, rt_f
 	if (dot_index != RT_TYPE_MAX_UN) {
 		/* We found a dot. */
 
-		if (RT_UNLIKELY(!rt_char8_convert_to_n_with_size(local_str, dot_index, &integer_part)))
+		if (RT_UNLIKELY(!rt_char_convert_to_n_with_size(local_str, dot_index, &integer_part)))
 			goto end;
 
-		if (RT_UNLIKELY(!rt_char8_convert_to_n_with_size(&local_str[dot_index + 1], local_str_size - dot_index - 1, &decimal_part)))
+		if (RT_UNLIKELY(!rt_char_convert_to_n_with_size(&local_str[dot_index + 1], local_str_size - dot_index - 1, &decimal_part)))
 			goto end;
 
 		/* Possible loss of data here. */
 		*result = (rt_f32)integer_part;
-		*result += decimal_part / rt_char8_base_get_power_of_ten32(local_str_size - dot_index - 1);
+		*result += decimal_part / rt_char_base_get_power_of_ten32(local_str_size - dot_index - 1);
 	
 	} else {
 		/* No dot, we convert the whole string as integer. */
 
-		if (RT_UNLIKELY(!rt_char8_convert_to_n_with_size(local_str, local_str_size, &integer_part)))
+		if (RT_UNLIKELY(!rt_char_convert_to_n_with_size(local_str, local_str_size, &integer_part)))
 			goto end;
 		/* Possible loss of data here. */
 		*result = (rt_f32)integer_part;
@@ -1109,16 +1109,16 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_convert_to_f64(const rt_char8 *str, rt_f64 *result)
+rt_s rt_char_convert_to_f64(const rt_char *str, rt_f64 *result)
 {
 	rt_b negative;
-	const rt_char8 *local_str;
+	const rt_char *local_str;
 	rt_un dot_index;
 	rt_n integer_part;
 	rt_n decimal_part;
 	rt_s ret = RT_FAILED;
 
-	if (str[0] == '-') {
+	if (str[0] == _R('-')) {
 		negative = RT_TRUE;
 		local_str = &str[1];
 	} else {
@@ -1128,7 +1128,7 @@ rt_s rt_char8_convert_to_f64(const rt_char8 *str, rt_f64 *result)
 
 	dot_index = 0;
 	while (RT_TRUE) {
-		if (local_str[dot_index] == '.')
+		if (local_str[dot_index] == _R('.'))
 			break;
 		if (!local_str[dot_index])
 			break;
@@ -1137,18 +1137,18 @@ rt_s rt_char8_convert_to_f64(const rt_char8 *str, rt_f64 *result)
 	if (local_str[dot_index]) {
 		/* We found a dot. */
 
-		if (RT_UNLIKELY(!rt_char8_convert_to_n_with_size(local_str, dot_index, &integer_part)))
+		if (RT_UNLIKELY(!rt_char_convert_to_n_with_size(local_str, dot_index, &integer_part)))
 			goto end;
-		if (RT_UNLIKELY(!rt_char8_convert_to_n(&local_str[dot_index + 1], &decimal_part)))
+		if (RT_UNLIKELY(!rt_char_convert_to_n(&local_str[dot_index + 1], &decimal_part)))
 			goto end;
 
 		/* Possible loss of data here. */
 		*result = (rt_f64)integer_part;
-		*result += decimal_part / rt_char8_base_get_power_of_ten64(rt_char8_get_size(&local_str[dot_index + 1]));
+		*result += decimal_part / rt_char_base_get_power_of_ten64(rt_char_get_size(&local_str[dot_index + 1]));
 	} else {
 		/* No dot, we convert the whole string as integer. */
 
-		if (RT_UNLIKELY(!rt_char8_convert_to_n(local_str, &integer_part)))
+		if (RT_UNLIKELY(!rt_char_convert_to_n(local_str, &integer_part)))
 			goto end;
 		/* Possible loss of data here. */
 		*result = (rt_f64)integer_part;
@@ -1162,10 +1162,10 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_convert_to_f64_with_size(const rt_char8 *str, rt_un str_size, rt_f64 *result)
+rt_s rt_char_convert_to_f64_with_size(const rt_char *str, rt_un str_size, rt_f64 *result)
 {
 	rt_b negative;
-	const rt_char8 *local_str;
+	const rt_char *local_str;
 	rt_un local_str_size;
 	rt_un dot_index;
 	rt_n integer_part;
@@ -1178,7 +1178,7 @@ rt_s rt_char8_convert_to_f64_with_size(const rt_char8 *str, rt_un str_size, rt_f
 		goto end;
 	}
 
-	if (str[0] == '-') {
+	if (str[0] == _R('-')) {
 		negative = RT_TRUE;
 		local_str = &str[1];
 		local_str_size = str_size - 1;
@@ -1190,7 +1190,7 @@ rt_s rt_char8_convert_to_f64_with_size(const rt_char8 *str, rt_un str_size, rt_f
 
 	dot_index = RT_TYPE_MAX_UN;
 	for (i = 0; i < local_str_size; i++) {
-		if (local_str[i] == '.') {
+		if (local_str[i] == _R('.')) {
 			dot_index = i;
 			break;
 		}
@@ -1199,20 +1199,20 @@ rt_s rt_char8_convert_to_f64_with_size(const rt_char8 *str, rt_un str_size, rt_f
 	if (dot_index != RT_TYPE_MAX_UN) {
 		/* We found a dot. */
 
-		if (RT_UNLIKELY(!rt_char8_convert_to_n_with_size(local_str, dot_index, &integer_part)))
+		if (RT_UNLIKELY(!rt_char_convert_to_n_with_size(local_str, dot_index, &integer_part)))
 			goto end;
 
-		if (RT_UNLIKELY(!rt_char8_convert_to_n_with_size(&local_str[dot_index + 1], local_str_size - dot_index - 1, &decimal_part)))
+		if (RT_UNLIKELY(!rt_char_convert_to_n_with_size(&local_str[dot_index + 1], local_str_size - dot_index - 1, &decimal_part)))
 			goto end;
 
 		/* Possible loss of data here. */
 		*result = (rt_f64)integer_part;
-		*result += decimal_part / rt_char8_base_get_power_of_ten64(local_str_size - dot_index - 1);
+		*result += decimal_part / rt_char_base_get_power_of_ten64(local_str_size - dot_index - 1);
 	
 	} else {
 		/* No dot, we convert the whole string as integer. */
 
-		if (RT_UNLIKELY(!rt_char8_convert_to_n_with_size(local_str, local_str_size, &integer_part)))
+		if (RT_UNLIKELY(!rt_char_convert_to_n_with_size(local_str, local_str_size, &integer_part)))
 			goto end;
 		/* Possible loss of data here. */
 		*result = (rt_f64)integer_part;
@@ -1226,13 +1226,13 @@ end:
 	return ret;
 }
 
-void rt_char8_trim(rt_b left, rt_b right, rt_char8 *buffer, rt_un *buffer_size)
+void rt_char_trim(rt_b left, rt_b right, rt_char *buffer, rt_un *buffer_size)
 {
 	rt_un local_buffer_size = *buffer_size;
 	rt_un i;
 
 	if (right) {
-		while (local_buffer_size && buffer[local_buffer_size - 1] <= ' ')
+		while (local_buffer_size && buffer[local_buffer_size - 1] <= _R(' '))
 			local_buffer_size--;
 
 		buffer[local_buffer_size] = 0;
@@ -1240,13 +1240,13 @@ void rt_char8_trim(rt_b left, rt_b right, rt_char8 *buffer, rt_un *buffer_size)
 
 	if (left) {
 		for (i = 0; i < local_buffer_size; i++) {
-			if (buffer[i] > ' ')
+			if (buffer[i] > _R(' '))
 				break;
 		}
 		if (i) {
 			local_buffer_size -= i;
 			if (local_buffer_size) {
-				RT_MEMORY_COPY(&buffer[i], buffer, local_buffer_size * sizeof(rt_char8));
+				RT_MEMORY_COPY(&buffer[i], buffer, local_buffer_size * sizeof(rt_char));
 			}
 			buffer[local_buffer_size] = 0;
 		}
@@ -1255,7 +1255,7 @@ void rt_char8_trim(rt_b left, rt_b right, rt_char8 *buffer, rt_un *buffer_size)
 	*buffer_size = local_buffer_size;
 }
 
-rt_s rt_char8_left_pad(const rt_char8 *input, rt_un input_size, rt_char8 character, rt_un size, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+rt_s rt_char_left_pad(const rt_char *input, rt_un input_size, rt_char character, rt_un size, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
 {
 	rt_un padding_size;
 	rt_s ret = RT_FAILED;
@@ -1271,14 +1271,14 @@ rt_s rt_char8_left_pad(const rt_char8 *input, rt_un input_size, rt_char8 charact
 		padding_size = size - input_size;
 		if (input_size) {
 			if (input == buffer) {
-				RT_MEMORY_MOVE(input, &buffer[padding_size], input_size * sizeof(rt_char8));
+				RT_MEMORY_MOVE(input, &buffer[padding_size], input_size * sizeof(rt_char));
 			} else {
-				RT_MEMORY_COPY(input, &buffer[padding_size], input_size * sizeof(rt_char8));
+				RT_MEMORY_COPY(input, &buffer[padding_size], input_size * sizeof(rt_char));
 			}
 		}
 
 		/* Add padding at the left of the input. */
-		RT_MEMORY_SET(buffer, character, padding_size);
+		RT_MEMORY_SET_CHAR(buffer, character, padding_size);
 
 		/* Add zero terminating character. */
 		buffer[size] = 0;
@@ -1289,7 +1289,7 @@ rt_s rt_char8_left_pad(const rt_char8 *input, rt_un input_size, rt_char8 charact
 		/* If the result is the same as the input, then there is nothing to do. */
 		if (input != buffer) {
 			/* The input is already long enough. We copy it to the result. */
-			if (RT_UNLIKELY(!rt_char8_copy(input, input_size, buffer, buffer_capacity)))
+			if (RT_UNLIKELY(!rt_char_copy(input, input_size, buffer, buffer_capacity)))
 				goto end;
 		}
 		*buffer_size = input_size;
@@ -1300,7 +1300,7 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_right_pad(rt_char8 character, rt_un size, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+rt_s rt_char_right_pad(rt_char character, rt_un size, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
 {
 	rt_un local_buffer_size = *buffer_size;
 	rt_s ret = RT_FAILED;
@@ -1314,7 +1314,7 @@ rt_s rt_char8_right_pad(rt_char8 character, rt_un size, rt_char8 *buffer, rt_un 
 			goto end;
 		}
 
-		RT_MEMORY_SET(&buffer[local_buffer_size], character, size - local_buffer_size);
+		RT_MEMORY_SET_CHAR(&buffer[local_buffer_size], character, size - local_buffer_size);
 
 		/* Add zero terminating character. */
 		buffer[size] = 0;
@@ -1327,15 +1327,15 @@ end:
 	return ret;
 }
 
-rt_b rt_char8_ends_with(const rt_char8 *str, rt_un str_size, const rt_char8 *searched, rt_un searched_size)
+rt_b rt_char_ends_with(const rt_char *str, rt_un str_size, const rt_char *searched, rt_un searched_size)
 {
-	const rt_char8 *str_end;
+	const rt_char *str_end;
 	rt_b ret;
 
 	if (str_size >= searched_size) {
 		if (searched_size) {
 			str_end = &str[str_size - searched_size];
-			ret = !RT_MEMORY_COMPARE(str_end, searched, searched_size * sizeof(rt_char8));
+			ret = !RT_MEMORY_COMPARE(str_end, searched, searched_size * sizeof(rt_char));
 		} else {
 			ret = RT_TRUE;
 		}
@@ -1345,14 +1345,14 @@ rt_b rt_char8_ends_with(const rt_char8 *str, rt_un str_size, const rt_char8 *sea
 	return ret;
 }
 
-rt_un rt_char8_search(const rt_char8 *str, const rt_char8 *searched)
+rt_un rt_char_search(const rt_char *str, const rt_char *searched)
 {
-	rt_char8 first_searched_character = searched[0];
+	rt_char first_searched_character = searched[0];
 	rt_un in_str = 0;
-	rt_char8 str_character;
+	rt_char str_character;
 	rt_un in_searched;
 	rt_un in_str2;
-	rt_char8 searched_character;
+	rt_char searched_character;
 	rt_un ret = RT_TYPE_MAX_UN;
 
 	if (first_searched_character) {
@@ -1385,9 +1385,9 @@ end:
 	return ret;
 }
 
-rt_un rt_char8_search_with_size(const rt_char8 *str, rt_un str_size, const rt_char8 *searched, rt_un searched_size)
+rt_un rt_char_search_with_size(const rt_char *str, rt_un str_size, const rt_char *searched, rt_un searched_size)
 {
-	rt_char8 first_searched_character;
+	rt_char first_searched_character;
 	rt_un i, j, k;
 	rt_un ret = RT_TYPE_MAX_UN;
 
@@ -1426,7 +1426,7 @@ rt_un rt_char8_search_with_size(const rt_char8 *str, rt_un str_size, const rt_ch
 	return ret;
 }
 
-rt_un rt_char8_search_char(const rt_char8 *str, rt_char8 searched)
+rt_un rt_char_search_char(const rt_char *str, rt_char searched)
 {
 	rt_un ret;
 
@@ -1440,7 +1440,7 @@ rt_un rt_char8_search_char(const rt_char8 *str, rt_char8 searched)
 	return ret;
 }
 
-rt_un rt_char8_search_char_with_size(const rt_char8 *str, rt_un str_size, rt_char8 searched)
+rt_un rt_char_search_char_with_size(const rt_char *str, rt_un str_size, rt_char searched)
 {
 	rt_un ret;
 
@@ -1453,15 +1453,15 @@ rt_un rt_char8_search_char_with_size(const rt_char8 *str, rt_un str_size, rt_cha
 	return ret;
 }
 
-rt_un rt_char8_count_occurrences(const rt_char8 *str, const rt_char8 *searched)
+rt_un rt_char_count_occurrences(const rt_char *str, const rt_char *searched)
 {
-	const rt_char8 *in_str = str;
+	const rt_char *in_str = str;
 	rt_un index;
-	rt_un searched_size = rt_char8_get_size(searched);
+	rt_un searched_size = rt_char_get_size(searched);
 	rt_un ret = 0;
 
 	while (RT_TRUE) {
-		index = rt_char8_search(in_str, searched);
+		index = rt_char_search(in_str, searched);
 		if (index == RT_TYPE_MAX_UN)
 			break;
 
@@ -1472,14 +1472,14 @@ rt_un rt_char8_count_occurrences(const rt_char8 *str, const rt_char8 *searched)
 	return ret;
 }
 
-rt_un rt_char8_count_occurrences_with_size(const rt_char8 *str, rt_un str_size, const rt_char8 *searched, rt_un searched_size)
+rt_un rt_char_count_occurrences_with_size(const rt_char *str, rt_un str_size, const rt_char *searched, rt_un searched_size)
 {
 	rt_un index;
 	rt_un i = 0;
 	rt_un ret = 0;
 
 	while (i <= str_size - searched_size) {
-		index = rt_char8_search_with_size(&str[i], str_size - i, searched, searched_size);
+		index = rt_char_search_with_size(&str[i], str_size - i, searched, searched_size);
 		if (index == RT_TYPE_MAX_UN)
 			break;
 
@@ -1489,27 +1489,27 @@ rt_un rt_char8_count_occurrences_with_size(const rt_char8 *str, rt_un str_size, 
 	return ret;
 }
 
-rt_s RT_CDECL rt_char8_concat(rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size, ...)
+rt_s RT_CDECL rt_char_concat(rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size, ...)
 {
 	va_list args_list;
 	rt_s ret;
 
 	va_start(args_list, buffer_size);
-	ret = rt_char8_vconcat(buffer, buffer_capacity, buffer_size, args_list);
+	ret = rt_char_vconcat(buffer, buffer_capacity, buffer_size, args_list);
 	va_end(args_list);
 
 	return ret;
 }
 
-rt_s rt_char8_vconcat(rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size, va_list args_list)
+rt_s rt_char_vconcat(rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size, va_list args_list)
 {
-	rt_char8 *str;
+	rt_char *str;
 	rt_s ret = RT_FAILED;
 
 	while (RT_TRUE) {
-		str = va_arg(args_list, rt_char8*);
+		str = va_arg(args_list, rt_char*);
 		if (str) {
-			if (RT_UNLIKELY(!rt_char8_append(str, rt_char8_get_size(str), buffer, buffer_capacity, buffer_size)))
+			if (RT_UNLIKELY(!rt_char_append(str, rt_char_get_size(str), buffer, buffer_capacity, buffer_size)))
 				goto end;
 		} else {
 			break;
@@ -1521,10 +1521,10 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_replace(const rt_char8 *str, rt_un str_size,
-		     const rt_char8 *searched, rt_un searched_size,
-		     const rt_char8 *replacement, rt_un replacement_size,
-		     rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+rt_s rt_char_replace(const rt_char *str, rt_un str_size,
+		     const rt_char *searched, rt_un searched_size,
+		     const rt_char *replacement, rt_un replacement_size,
+		     rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
 {
 	rt_un in_str = 0;
 	rt_un index;
@@ -1533,12 +1533,12 @@ rt_s rt_char8_replace(const rt_char8 *str, rt_un str_size,
 
 	while (RT_TRUE) {
 		remaining_characters = str_size - in_str;
-		index = rt_char8_search_with_size(&str[in_str], remaining_characters, searched, searched_size);
+		index = rt_char_search_with_size(&str[in_str], remaining_characters, searched, searched_size);
 
 		if (index == RT_TYPE_MAX_UN) {
 			/* No more occurrences of the searched string, copy remaining characters. */
 			if (remaining_characters) {
-				if (RT_UNLIKELY(!rt_char8_append(&str[in_str], remaining_characters, buffer, buffer_capacity, buffer_size)))
+				if (RT_UNLIKELY(!rt_char_append(&str[in_str], remaining_characters, buffer, buffer_capacity, buffer_size)))
 					goto end;
 			}
 
@@ -1548,13 +1548,13 @@ rt_s rt_char8_replace(const rt_char8 *str, rt_un str_size,
 
 		/* Copy from the current position in str to the found index. */
 		if (index) {
-			if (RT_UNLIKELY(!rt_char8_append(&str[in_str], index, buffer, buffer_capacity, buffer_size)))
+			if (RT_UNLIKELY(!rt_char_append(&str[in_str], index, buffer, buffer_capacity, buffer_size)))
 				goto end;
 		}
 
 		/* Copy the replacement. */
 		if (replacement_size) {
-			if (RT_UNLIKELY(!rt_char8_append(replacement, replacement_size, buffer, buffer_capacity, buffer_size)))
+			if (RT_UNLIKELY(!rt_char_append(replacement, replacement_size, buffer, buffer_capacity, buffer_size)))
 				goto end;
 		}
 
@@ -1567,10 +1567,10 @@ end:
 	return ret;
 }
 
-rt_s rt_char8_comparison_callback(const void *item1, const void *item2, RT_UNUSED void *context, rt_n *comparison_result)
+rt_s rt_char_comparison_callback(const void *item1, const void *item2, RT_UNUSED void *context, rt_n *comparison_result)
 {
-	const rt_uchar8 *str1 = (rt_uchar8*)item1;
-	const rt_uchar8 *str2 = (rt_uchar8*)item2;
+	const rt_uchar *str1 = (rt_uchar*)item1;
+	const rt_uchar *str2 = (rt_uchar*)item2;
 
 	while (*str1 && (*str1 == *str2)) {
 		str1++;
@@ -1580,10 +1580,10 @@ rt_s rt_char8_comparison_callback(const void *item1, const void *item2, RT_UNUSE
 	return RT_OK;
 }
 
-rt_s rt_char8_comparison_with_size_callback(const void *item1, rt_un item1_size, const void *item2, rt_un item2_size, RT_UNUSED void *context, rt_n *comparison_result)
+rt_s rt_char_comparison_with_size_callback(const void *item1, rt_un item1_size, const void *item2, rt_un item2_size, RT_UNUSED void *context, rt_n *comparison_result)
 {
-	const rt_uchar8 *str1 = (rt_uchar8*)item1;
-	const rt_uchar8 *str2 = (rt_uchar8*)item2;
+	const rt_uchar *str1 = (rt_uchar*)item1;
+	const rt_uchar *str2 = (rt_uchar*)item2;
 	rt_un smaller_size = (item1_size <= item2_size) ? item1_size : item2_size;
 	rt_un i;
 
@@ -1605,28 +1605,28 @@ rt_s rt_char8_comparison_with_size_callback(const void *item1, rt_un item1_size,
 	return RT_OK;
 }
 
-rt_un rt_char8_hash(const rt_char8 *data, rt_un data_size)
+rt_un rt_char_hash(const rt_char *data, rt_un data_size)
 {
 	rt_un i;
-	rt_un ret = RT_CHAR8_FNV_OFFSET_BASIS;
+	rt_un ret = RT_CHAR_FNV_OFFSET_BASIS;
 
 	for (i = 0; i < data_size; i++) {
 		ret ^= data[i];
-		ret *= RT_CHAR8_FNV_PRIME;
+		ret *= RT_CHAR_FNV_PRIME;
 	}
 
 	return ret;
 }
 
-rt_s rt_char8_hash_callback(const void *data, rt_un data_size, RT_UNUSED void *context, rt_un *hash)
+rt_s rt_char_hash_callback(const void *data, rt_un data_size, RT_UNUSED void *context, rt_un *hash)
 {
-	rt_char8 *chars = (rt_char8*)data;
-	rt_un local_hash = RT_CHAR8_FNV_OFFSET_BASIS;
+	rt_char *chars = (rt_char*)data;
+	rt_un local_hash = RT_CHAR_FNV_OFFSET_BASIS;
 	rt_un i;
 
 	for (i = 0; i < data_size; i++) {
 		local_hash ^= chars[i];
-		local_hash *= RT_CHAR8_FNV_PRIME;
+		local_hash *= RT_CHAR_FNV_PRIME;
 	}
 
 	*hash = local_hash;
@@ -1634,12 +1634,12 @@ rt_s rt_char8_hash_callback(const void *data, rt_un data_size, RT_UNUSED void *c
 	return RT_OK;
 }
 
-rt_s rt_char8_split(rt_char8 *str, const rt_char8 *delimiters, rt_char8 **parts, rt_un parts_capacity, rt_un *parts_size)
+rt_s rt_char_split(rt_char *str, const rt_char *delimiters, rt_char **parts, rt_un parts_capacity, rt_un *parts_size)
 {
-	rt_char8 character;
+	rt_char character;
 	rt_un in_str_index;
 	rt_un in_delimiters_index;
-	rt_char8 delimiter;
+	rt_char delimiter;
 	rt_b in_delimiters = RT_TRUE;
 	rt_b is_delimiter;
 	rt_s ret = RT_FAILED;
@@ -1691,9 +1691,9 @@ end:
 	return ret;
 }
 
-rt_b rt_char8_is_empty_or_blank(const rt_char8 *str)
+rt_b rt_char_is_empty_or_blank(const rt_char *str)
 {
-	rt_char8 character;
+	rt_char character;
 	rt_un i;
 	rt_b ret = RT_TRUE;
 
@@ -1702,7 +1702,7 @@ rt_b rt_char8_is_empty_or_blank(const rt_char8 *str)
 		character = str[i];
 		if (!character)
 			break;
-		if (!RT_CHAR8_IS_BLANK(character)) {
+		if (!RT_CHAR_IS_BLANK(character)) {
 			ret = RT_FALSE;
 			break;
 		}
@@ -1711,13 +1711,13 @@ rt_b rt_char8_is_empty_or_blank(const rt_char8 *str)
 	return ret;
 }
 
-rt_b rt_char8_is_empty_or_blank_with_size(const rt_char8 *str, rt_un str_size)
+rt_b rt_char_is_empty_or_blank_with_size(const rt_char *str, rt_un str_size)
 {
 	rt_un i;
 	rt_b ret = RT_TRUE;
 
 	for (i = 0; i < str_size; i++) {
-		if (!RT_CHAR8_IS_BLANK(str[i])) {
+		if (!RT_CHAR_IS_BLANK(str[i])) {
 			ret = RT_FALSE;
 			break;
 		}
@@ -1725,9 +1725,9 @@ rt_b rt_char8_is_empty_or_blank_with_size(const rt_char8 *str, rt_un str_size)
 	return ret;
 }
 
-rt_s rt_char8_append_eol(enum rt_eol eol, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+rt_s rt_char_append_eol(enum rt_eol eol, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
 {
-	rt_char8 *end_of_line;
+	rt_char *end_of_line;
 	rt_un end_of_line_size;
 	rt_s ret = RT_FAILED;
 
@@ -1737,15 +1737,15 @@ rt_s rt_char8_append_eol(enum rt_eol eol, rt_char8 *buffer, rt_un buffer_capacit
 		end_of_line_size = 0;
 		break;
 	case RT_EOL_LF:
-		end_of_line = "\n";
+		end_of_line = _R("\n");
 		end_of_line_size = 1;
 		break;
 	case RT_EOL_CRLF:
-		end_of_line = "\r\n";
+		end_of_line = _R("\r\n");
 		end_of_line_size = 2;
 		break;
 	case RT_EOL_CR:
-		end_of_line = "\r";
+		end_of_line = _R("\r");
 		end_of_line_size = 1;
 		break;
 	default:
@@ -1755,10 +1755,10 @@ rt_s rt_char8_append_eol(enum rt_eol eol, rt_char8 *buffer, rt_un buffer_capacit
 
 	if (end_of_line) {
 		if (end_of_line_size == 1) {
-			if (RT_UNLIKELY(!rt_char8_append_char(end_of_line[0], buffer, buffer_capacity, buffer_size)))
+			if (RT_UNLIKELY(!rt_char_append_char(end_of_line[0], buffer, buffer_capacity, buffer_size)))
 				goto end;
 		} else {
-			if (RT_UNLIKELY(!rt_char8_append(end_of_line, end_of_line_size, buffer, buffer_capacity, buffer_size)))
+			if (RT_UNLIKELY(!rt_char_append(end_of_line, end_of_line_size, buffer, buffer_capacity, buffer_size)))
 				goto end;
 		}
 	}

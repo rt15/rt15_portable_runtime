@@ -2,7 +2,7 @@
 #define RT_FILE_PATH_H
 
 #include "layer000/rt_types.h"
-#include "layer003/rt_char.h"
+#include "layer004/rt_char.h"
 
 /**
  * Maximum file depth supported by the library.<br>

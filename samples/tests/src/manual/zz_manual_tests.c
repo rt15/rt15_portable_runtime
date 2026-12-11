@@ -11,21 +11,21 @@ rt_s zz_manual_test_system_info(void);
 rt_s zz_manual_test_env_var(void);
 
 /* Layer 004. */
-rt_s zz_manual_test_encoding(void);
-rt_s zz_manual_test_file_path(void);
 rt_s zz_manual_test_monotonic_clock(void);
-rt_s zz_manual_test_os_version(void);
 rt_s zz_manual_test_time(void);
-rt_s zz_manual_test_url(void);
 
 /* Layer 005. */
 rt_s zz_manual_test_console(void);
-rt_s zz_manual_test_file_system(void);
-rt_s zz_manual_test_temp_file(void);
+rt_s zz_manual_test_encoding(void);
+rt_s zz_manual_test_file_path(void);
+rt_s zz_manual_test_os_version(void);
+rt_s zz_manual_test_url(void);
 
 /* Layer 006. */
 rt_s zz_manual_test_console8(void);
 rt_s zz_manual_test_error_message(void);
+rt_s zz_manual_test_file_system(void);
+rt_s zz_manual_test_temp_file(void);
 
 /* Layer 007. */
 rt_s zz_manual_test_process(void);
@@ -45,21 +45,21 @@ rt_s zz_manual_tests(void)
 	if (RT_UNLIKELY(!zz_manual_test_env_var())) goto end;
 
 	/* Layer 004. */
-	if (RT_UNLIKELY(!zz_manual_test_encoding())) goto end;
-	if (RT_UNLIKELY(!zz_manual_test_file_path())) goto end;
 	if (RT_UNLIKELY(!zz_manual_test_monotonic_clock())) goto end;
-	if (RT_UNLIKELY(!zz_manual_test_os_version())) goto end;
 	if (RT_UNLIKELY(!zz_manual_test_time())) goto end;
-	if (RT_UNLIKELY(!zz_manual_test_url())) goto end;
 
 	/* Layer 005. */
 	if (RT_UNLIKELY(!zz_manual_test_console())) goto end;
-	if (RT_UNLIKELY(!zz_manual_test_file_system())) goto end;
-	if (RT_UNLIKELY(!zz_manual_test_temp_file())) goto end;
+	if (RT_UNLIKELY(!zz_manual_test_encoding())) goto end;
+	if (RT_UNLIKELY(!zz_manual_test_file_path())) goto end;
+	if (RT_UNLIKELY(!zz_manual_test_os_version())) goto end;
+	if (RT_UNLIKELY(!zz_manual_test_url())) goto end;
 
 	/* Layer 006. */
 	if (RT_UNLIKELY(!zz_manual_test_console8())) goto end;
 	if (RT_UNLIKELY(!zz_manual_test_error_message())) goto end;
+	if (RT_UNLIKELY(!zz_manual_test_file_system())) goto end;
+	if (RT_UNLIKELY(!zz_manual_test_temp_file())) goto end;
 
 	/* Layer 007. */
 	if (RT_UNLIKELY(!zz_manual_test_process())) goto end;

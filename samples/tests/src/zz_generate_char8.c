@@ -213,8 +213,8 @@ rt_s zz_generate_char8(void)
 	if (RT_UNLIKELY(!rt_file_path_get_parent(root_dir, RT_FILE_PATH_SIZE, &root_dir_size))) goto end;
 
 	if (RT_UNLIKELY(!zz_generate_char8_do(root_dir, root_dir_size, _R("samples/tests/src/auto/zz_test_char.c"), _R("samples/tests/src/auto/zz_test_char8.c")))) goto end;
-	if (RT_UNLIKELY(!zz_generate_char8_do(root_dir, root_dir_size, _R("rpr/src/layer003/rt_char.c"), _R("rpr/src/layer003/rt_char8.c")))) goto end;
-	if (RT_UNLIKELY(!zz_generate_char8_do(root_dir, root_dir_size, _R("rpr/include/layer003/rt_char.h"), _R("rpr/include/layer003/rt_char8.h")))) goto end;
+	if (RT_UNLIKELY(!zz_generate_char8_do(root_dir, root_dir_size, _R("rpr/src/layer004/rt_char.c"), _R("rpr/src/layer004/rt_char8.c")))) goto end;
+	if (RT_UNLIKELY(!zz_generate_char8_do(root_dir, root_dir_size, _R("rpr/include/layer004/rt_char.h"), _R("rpr/include/layer004/rt_char8.h")))) goto end;
 
 	ret = RT_OK;
 end:

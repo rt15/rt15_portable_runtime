@@ -1,7 +1,7 @@
 #include "layer006/rt_console8.h"
 
-#include "layer003/rt_char.h"
-#include "layer003/rt_char8.h"
+#include "layer004/rt_char.h"
+#include "layer004/rt_char8.h"
 #include "layer004/rt_static_heap.h"
 #include "layer005/rt_console.h"
 #include "layer005/rt_runtime_heap.h"

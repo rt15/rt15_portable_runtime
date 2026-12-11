@@ -2,8 +2,8 @@
 
 #include "layer002/rt_error.h"
 #include "layer002/rt_thread_local_storage.h"
-#include "layer003/rt_char.h"
 #include "layer003/rt_fast_initialization.h"
+#include "layer004/rt_char.h"
 #include "layer004/rt_page_heap.h"
 #include "layer005/rt_console.h"
 #include "layer006/rt_error_message.h"

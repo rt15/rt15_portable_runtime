@@ -1,8 +1,8 @@
-#include "layer005/rt_unicode_code_point.h"
+#include "layer006/rt_unicode_code_point.h"
 
 #include "layer001/rt_os_headers.h"
 #include "layer002/rt_error.h"
-#include "layer004/rt_encoding.h"
+#include "layer005/rt_encoding.h"
 
 rt_s rt_unicode_code_point_encode(rt_un32 code_point, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
 {

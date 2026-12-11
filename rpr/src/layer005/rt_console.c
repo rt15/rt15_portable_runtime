@@ -3,8 +3,8 @@
 #include "layer001/rt_memory.h"
 #include "layer001/rt_os_headers.h"
 #include "layer002/rt_error.h"
-#include "layer003/rt_char.h"
-#include "layer003/rt_char8.h"
+#include "layer004/rt_char.h"
+#include "layer004/rt_char8.h"
 #include "layer004/rt_static_heap.h"
 
 rt_s rt_console_write_str(const rt_char *str)
