@@ -38,6 +38,7 @@ extern "C" {
 
 #include "layer003/rt_condition_variable.h"
 #include "layer003/rt_date.h"
+#include "layer003/rt_decimal.h"
 #include "layer003/rt_env_var.h"
 #include "layer003/rt_fast_initialization.h"
 #include "layer003/rt_file.h"

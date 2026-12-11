@@ -241,6 +241,9 @@
     <ClCompile Include="..\src\layer002\rt_large_n.c">
       <Filter>src\layer002</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\layer003\rt_decimal.c">
+      <Filter>src\layer003</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\include\rpr.h">
@@ -518,6 +521,9 @@
     </ClInclude>
     <ClInclude Include="..\include\layer002\rt_large_n.h">
       <Filter>include\layer002</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\layer003\rt_decimal.h">
+      <Filter>include\layer003</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

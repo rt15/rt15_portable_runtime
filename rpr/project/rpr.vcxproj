@@ -38,6 +38,7 @@
     <ClCompile Include="..\src\layer002\rt_system_info.c" />
     <ClCompile Include="..\src\layer002\rt_thread_local_storage.c" />
     <ClCompile Include="..\src\layer002\rt_virtual_memory.c" />
+    <ClCompile Include="..\src\layer003\rt_decimal.c" />
     <ClCompile Include="..\src\layer004\rt_char.c" />
     <ClCompile Include="..\src\layer004\rt_char8.c" />
     <ClCompile Include="..\src\layer003\rt_condition_variable.c" />
@@ -130,6 +131,7 @@
     <ClInclude Include="..\include\layer002\rt_system_info.h" />
     <ClInclude Include="..\include\layer002\rt_thread_local_storage.h" />
     <ClInclude Include="..\include\layer002\rt_virtual_memory.h" />
+    <ClInclude Include="..\include\layer003\rt_decimal.h" />
     <ClInclude Include="..\include\layer004\rt_char.h" />
     <ClInclude Include="..\include\layer004\rt_char8.h" />
     <ClInclude Include="..\include\layer003\rt_condition_variable.h" />

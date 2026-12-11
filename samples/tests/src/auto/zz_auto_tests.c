@@ -25,6 +25,7 @@ rt_s zz_test_virtual_memory(void);
 /* Layer 003. */
 rt_s zz_test_condition_variable(void);
 rt_s zz_test_date(void);
+rt_s zz_test_decimal(void);
 rt_s zz_test_env_var(void);
 rt_s zz_test_fast_initialization(void);
 rt_s zz_test_file(void);
@@ -161,6 +162,8 @@ rt_s zz_auto_tests(void)
 	if (RT_UNLIKELY(!zz_test_condition_variable())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_date", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_date())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_decimal", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_env_var", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_env_var())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_fast_initialization", output_stream))) goto end;

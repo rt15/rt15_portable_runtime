@@ -66,7 +66,8 @@ void rt_large_n_create(struct rt_large_n *large_n, rt_n64 value)
 
 void rt_large_n_create_from_large_un(struct rt_large_n *large_n, const struct rt_large_un *magnitude, rt_b negative)
 {
-	RT_MEMORY_COPY(magnitude, &large_n->magnitude, sizeof(large_n->magnitude));
+	if (magnitude != &large_n->magnitude)
+		RT_MEMORY_COPY(magnitude, &large_n->magnitude, sizeof(large_n->magnitude));
 	large_n->negative = negative ? RT_TRUE : RT_FALSE;
 	rt_large_n_normalize(large_n);
 }
