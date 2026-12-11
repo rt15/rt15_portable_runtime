@@ -276,6 +276,131 @@ rt_un64 rt_large_un_div_un64(const struct rt_large_un *large_un1, rt_un64 un2, s
 	return remainder;
 }
 
+void rt_large_un_div(const struct rt_large_un *large_un1, const struct rt_large_un *large_un2, struct rt_large_un *quotient, struct rt_large_un *remainder)
+{
+	/* Normalized dividend, with an additional limb for the bits shifted out. Becomes the normalized remainder. */
+	rt_un64 dividend[RT_LARGE_UN_LIMBS_COUNT + 1];
+	rt_un64 divisor[RT_LARGE_UN_LIMBS_COUNT];
+	/* Quotient computed locally as quotient can point to an operand. */
+	rt_un64 local_quotient[RT_LARGE_UN_LIMBS_COUNT];
+	rt_un64 local_remainder;
+	rt_un64 quotient_hat;
+	rt_un64 remainder_hat;
+	rt_un64 carry;
+	rt_un64 low;
+	rt_un64 high;
+	rt_un64 difference;
+	rt_un64 sum;
+	rt_un divisor_size;
+	rt_un shift;
+	rt_un i, j;
+	rt_b remainder_hat_overflow;
+
+	/* Number of significant limbs of the divisor, at least 1 as the divisor is not zero. */
+	divisor_size = RT_LARGE_UN_LIMBS_COUNT;
+	while (divisor_size > 1 && !large_un2->limbs[divisor_size - 1])
+		divisor_size--;
+
+	if (divisor_size == 1) {
+		local_remainder = rt_large_un_div_un64(large_un1, large_un2->limbs[0], quotient);
+		if (remainder) {
+			remainder->limbs[0] = local_remainder;
+			for (i = 1; i < RT_LARGE_UN_LIMBS_COUNT; i++)
+				remainder->limbs[i] = 0;
+		}
+		return;
+	}
+
+	/* Knuth algorithm D with 64 bits digits. */
+
+	/* Normalize so that the most significant bit of the divisor is set. */
+	shift = 0;
+	while (!((large_un2->limbs[divisor_size - 1] << shift) & ((rt_un64)1 << 63)))
+		shift++;
+
+	for (i = divisor_size - 1; i > 0; i--)
+		divisor[i] = shift ? (large_un2->limbs[i] << shift) | (large_un2->limbs[i - 1] >> (64 - shift)) : large_un2->limbs[i];
+	divisor[0] = large_un2->limbs[0] << shift;
+
+	dividend[RT_LARGE_UN_LIMBS_COUNT] = shift ? large_un1->limbs[RT_LARGE_UN_LIMBS_COUNT - 1] >> (64 - shift) : 0;
+	for (i = RT_LARGE_UN_LIMBS_COUNT - 1; i > 0; i--)
+		dividend[i] = shift ? (large_un1->limbs[i] << shift) | (large_un1->limbs[i - 1] >> (64 - shift)) : large_un1->limbs[i];
+	dividend[0] = large_un1->limbs[0] << shift;
+
+	for (i = 0; i < RT_LARGE_UN_LIMBS_COUNT; i++)
+		local_quotient[i] = 0;
+
+	j = RT_LARGE_UN_LIMBS_COUNT - divisor_size + 1;
+	while (j--) {
+		/* Estimate the quotient limb from the two most significant limbs of the current dividend. */
+		/* The current dividend is less than divisor * 2^64 so dividend[j + divisor_size] cannot be greater than divisor[divisor_size - 1]. */
+		if (dividend[j + divisor_size] == divisor[divisor_size - 1]) {
+			/* The estimate would not fit in 64 bits, use 2^64 - 1, remainder_hat is computed accordingly. */
+			quotient_hat = RT_TYPE_MAX_UN64;
+			remainder_hat = dividend[j + divisor_size - 1] + divisor[divisor_size - 1];
+			remainder_hat_overflow = remainder_hat < divisor[divisor_size - 1];
+		} else {
+			quotient_hat = rt_large_un_div_limbs(dividend[j + divisor_size], dividend[j + divisor_size - 1], divisor[divisor_size - 1], &remainder_hat);
+			remainder_hat_overflow = RT_FALSE;
+		}
+
+		/* Using the second most significant limb of the divisor, the estimate becomes exact or one too large. */
+		while (!remainder_hat_overflow) {
+			low = rt_large_un_mul_limbs(quotient_hat, divisor[divisor_size - 2], &high);
+			if (high < remainder_hat || (high == remainder_hat && low <= dividend[j + divisor_size - 2]))
+				break;
+			quotient_hat--;
+			remainder_hat += divisor[divisor_size - 1];
+			remainder_hat_overflow = remainder_hat < divisor[divisor_size - 1];
+		}
+
+		/* Subtract quotient_hat * divisor from the current dividend. */
+		carry = 0;
+		for (i = 0; i < divisor_size; i++) {
+			low = rt_large_un_mul_limbs(quotient_hat, divisor[i], &high);
+			/* At most (2^64 - 1)^2 + 2^64 - 1 = 2^64 * (2^64 - 1), high cannot overflow. */
+			low += carry;
+			high += low < carry;
+			difference = dividend[i + j] - low;
+			/* If high is 2^64 - 1 then low is zero and there is no borrow, high cannot overflow. */
+			high += difference > dividend[i + j];
+			dividend[i + j] = difference;
+			carry = high;
+		}
+		difference = dividend[j + divisor_size] - carry;
+		if (difference > dividend[j + divisor_size]) {
+			/* Rare case where the estimate was one too large, add the divisor back. */
+			quotient_hat--;
+			carry = 0;
+			for (i = 0; i < divisor_size; i++) {
+				sum = dividend[i + j] + carry;
+				carry = sum < carry;
+				sum += divisor[i];
+				carry += sum < divisor[i];
+				dividend[i + j] = sum;
+			}
+			/* Wraps modulo 2^64 back to the true value. */
+			difference += carry;
+		}
+		dividend[j + divisor_size] = difference;
+
+		local_quotient[j] = quotient_hat;
+	}
+
+	/* Operands are no more read, quotient and remainder can be written. */
+	if (remainder) {
+		/* Denormalize the remainder, which fits in divisor_size limbs. */
+		for (i = 0; i < divisor_size - 1; i++)
+			remainder->limbs[i] = shift ? (dividend[i] >> shift) | (dividend[i + 1] << (64 - shift)) : dividend[i];
+		remainder->limbs[divisor_size - 1] = dividend[divisor_size - 1] >> shift;
+		for (i = divisor_size; i < RT_LARGE_UN_LIMBS_COUNT; i++)
+			remainder->limbs[i] = 0;
+	}
+
+	for (i = 0; i < RT_LARGE_UN_LIMBS_COUNT; i++)
+		quotient->limbs[i] = local_quotient[i];
+}
+
 rt_b rt_large_un_is_zero(const struct rt_large_un *large_un)
 {
 	rt_un64 bits = 0;

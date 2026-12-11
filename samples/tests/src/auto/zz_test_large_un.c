@@ -190,6 +190,43 @@ end:
 	return ret;
 }
 
+static rt_s zz_test_large_un_div(const struct rt_large_un *large_un1, const struct rt_large_un *large_un2, const rt_char *expected_quotient, const rt_char *expected_remainder)
+{
+	struct rt_large_un quotient;
+	struct rt_large_un remainder;
+	struct rt_large_un value;
+	rt_s ret = RT_FAILED;
+
+	rt_large_un_div(large_un1, large_un2, &quotient, &remainder);
+
+	if (RT_UNLIKELY(!zz_test_large_un_check_result(&quotient, 10, expected_quotient)))
+		goto end;
+
+	if (RT_UNLIKELY(!zz_test_large_un_check_result(&remainder, 10, expected_remainder)))
+		goto end;
+
+	/* The remainder must be less than the divisor. */
+	if (RT_UNLIKELY(rt_large_un_compare(&remainder, large_un2) >= 0))
+		goto end;
+
+	/* quotient * large_un2 + remainder must give large_un1, without wrapping. */
+	if (RT_UNLIKELY(rt_large_un_mul(&quotient, large_un2, &value)))
+		goto end;
+	if (RT_UNLIKELY(rt_large_un_add(&value, &remainder, &value)))
+		goto end;
+	if (RT_UNLIKELY(rt_large_un_compare(&value, large_un1)))
+		goto end;
+
+	/* Without remainder. */
+	rt_large_un_div(large_un1, large_un2, &value, RT_NULL);
+	if (RT_UNLIKELY(rt_large_un_compare(&value, &quotient)))
+		goto end;
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
 static rt_s zz_test_large_un_append_failures(const struct rt_large_un *max)
 {
 	rt_char buffer[RT_CHAR_QUARTER_BIG_STRING_SIZE];
@@ -272,6 +309,7 @@ end:
 static rt_s zz_test_large_un_aliasing(const struct rt_large_un *large_un1)
 {
 	struct rt_large_un value;
+	struct rt_large_un divisor;
 	rt_un64 remainder;
 	rt_s ret = RT_FAILED;
 
@@ -305,6 +343,26 @@ static rt_s zz_test_large_un_aliasing(const struct rt_large_un *large_un1)
 	if (RT_UNLIKELY(!rt_large_un_mul(&value, &value, &value))) goto end;
 	if (RT_UNLIKELY(!zz_test_large_un_check_result(&value, 10, _R("89407712366691512567395281141130726918625900778651451548178064626666756982961")))) goto end;
 
+	/* Quotient in the dividend, remainder in the divisor. */
+	if (RT_UNLIKELY(rt_large_un_mul_un64(large_un1, 7, &value))) goto end;
+	if (RT_UNLIKELY(rt_large_un_add(large_un1, large_un1, &divisor))) goto end;
+	rt_large_un_div(&value, &divisor, &value, &divisor);
+	if (RT_UNLIKELY(!zz_test_large_un_check_result(&value, 10, _R("3")))) goto end;
+	if (RT_UNLIKELY(rt_large_un_compare(&divisor, large_un1))) goto end;
+
+	/* Quotient in the divisor, remainder in the dividend. */
+	if (RT_UNLIKELY(rt_large_un_mul_un64(large_un1, 7, &value))) goto end;
+	if (RT_UNLIKELY(rt_large_un_add(large_un1, large_un1, &divisor))) goto end;
+	rt_large_un_div(&value, &divisor, &divisor, &value);
+	if (RT_UNLIKELY(!zz_test_large_un_check_result(&divisor, 10, _R("3")))) goto end;
+	if (RT_UNLIKELY(rt_large_un_compare(&value, large_un1))) goto end;
+
+	/* Dividend is the divisor. */
+	RT_MEMORY_COPY(large_un1, &value, sizeof(value));
+	rt_large_un_div(&value, &value, &value, &divisor);
+	if (RT_UNLIKELY(!zz_test_large_un_check_result(&value, 10, _R("1")))) goto end;
+	if (RT_UNLIKELY(!rt_large_un_is_zero(&divisor))) goto end;
+
 	ret = RT_OK;
 end:
 	return ret;
@@ -321,6 +379,10 @@ rt_s zz_test_large_un(void)
 	struct rt_large_un large_un7;
 	struct rt_large_un large_un8;
 	struct rt_large_un large_un9;
+	struct rt_large_un large_un10;
+	struct rt_large_un large_un11;
+	struct rt_large_un large_un12;
+	struct rt_large_un large_un13;
 	struct rt_large_un zero;
 	struct rt_large_un one;
 	struct rt_large_un two;
@@ -336,6 +398,10 @@ rt_s zz_test_large_un(void)
 	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("57896044618658097711785492504343953926634992332820282019728792003956564819968"), &large_un7))) goto end;
 	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("340282366920938463463374607431768211455"), &large_un8))) goto end;
 	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("340282366920938463463374607431768211457"), &large_un9))) goto end;
+	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("6277101735386680763835789423207666416102355444464034512896"), &large_un10))) goto end;
+	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("340282366920938463481821351505477763072"), &large_un11))) goto end;
+	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("91327925080459804979378891330513925781854781609735877990187198567925989501833"), &large_un12))) goto end;
+	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("340282366920938463460560256648093325386"), &large_un13))) goto end;
 	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("0"), &zero))) goto end;
 	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("1"), &one))) goto end;
 	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("2"), &two))) goto end;
@@ -418,6 +484,24 @@ rt_s zz_test_large_un(void)
 	if (RT_UNLIKELY(!zz_test_large_un_mul(&max, &one, RT_FALSE, _R("115792089237316195423570985008687907853269984665640564039457584007913129639935")))) goto end;
 	if (RT_UNLIKELY(!zz_test_large_un_mul(&max, &zero, RT_FALSE, _R("0")))) goto end;
 	if (RT_UNLIKELY(!zz_test_large_un_mul(&zero, &zero, RT_FALSE, _R("0")))) goto end;
+
+	if (RT_UNLIKELY(!zz_test_large_un_div(&large_un2, &large_un1, _R("2"), _R("0")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_div(&large_un1, &large_un2, _R("0"), _R("11111111111111111111111111111111111111111111111111111111111111111111111111111")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_div(&max, &large_un1, _R("10"), _R("4680978126205084312459873897576796742158873554529452928346472896802018528825")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_div(&max, &large_un3, _R("6277101735386680763835789423207666416102355444464034512895"), _R("18446744073709551615")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_div(&max, &large_un4, _R("6277101735386680764176071790128604879584176795969512275969"), _R("0")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_div(&max, &max, _R("1"), _R("0")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_div(&max, &large_un7, _R("1"), _R("57896044618658097711785492504343953926634992332820282019728792003956564819967")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_div(&max, &large_un9, _R("340282366920938463463374607431768211455"), _R("0")))) goto end;
+	/* Quotient limb estimate does not fit in 64 bits and is one too large, the divisor must be added back. */
+	if (RT_UNLIKELY(!zz_test_large_un_div(&large_un10, &large_un9, _R("18446744073709551615"), _R("340282366920938463444927863358058659841")))) goto end;
+	/* Quotient limb estimate does not fit in 64 bits and is corrected using the second limb of the divisor. */
+	if (RT_UNLIKELY(!zz_test_large_un_div(&large_un10, &large_un11, _R("18446744073709551615"), _R("18446744073709551616")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_div(&large_un12, &large_un13, _R("268388650011004020196541040723183271805"), _R("160467204561241100645723560296044960103")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_div(&large_un1, &large_un8, _R("32652620856174652999131570478395713272"), _R("284703142347024693531231169920665180351")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_div(&large_un6, &large_un8, _R("1"), _R("1")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_div(&zero, &max, _R("0"), _R("0")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_div(&one, &two, _R("0"), _R("1")))) goto end;
 
 	if (RT_UNLIKELY(!zz_test_large_un_check_result(&zero, 10, _R("0")))) goto end;
 	if (RT_UNLIKELY(!zz_test_large_un_check_result(&zero, 2, _R("0")))) goto end;
