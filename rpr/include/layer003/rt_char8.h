@@ -3,6 +3,7 @@
 
 #include "layer000/rt_types.h"
 #include "layer001/rt_eol.h"
+#include "layer001/rt_large_un.h"
 
 /**
  * @file
@@ -117,6 +118,16 @@ RT_API rt_s rt_char8_append_un(rt_un value, rt_un base, rt_char8 *buffer, rt_un 
  */
 RT_API rt_s rt_char8_append_n(rt_n value, rt_un base, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size);
 
+/**
+ * <p>
+ * Always write a zero terminating character if <tt>buffer_size</tt> is greater than 0.
+ * </p>
+ *
+ * @param base Between 2 and 36, both included.
+ * @param buffer_size The number of characters in the buffer (in/out parameter).
+ */
+RT_API rt_s rt_char8_append_large_un(const struct rt_large_un *value, rt_un base, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size);
+
 RT_API rt_s rt_char8_append_f32(rt_f32 value, rt_un decimal_count, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size);
 
 RT_API rt_s rt_char8_append_f64(rt_f64 value, rt_un decimal_count, rt_char8 *buffer, rt_un buffer_capacity, rt_un *buffer_size);
@@ -168,6 +179,26 @@ RT_API rt_s rt_char8_convert_to_n(const rt_char8 *str, rt_n *result);
  * </p>
  */
 RT_API rt_s rt_char8_convert_to_n_with_size(const rt_char8 *str, rt_un str_size, rt_n *result);
+
+/**
+ * Convert a string of decimal digits into a large unsigned integer.
+ *
+ * <p>
+ * Unlike <tt>rt_char8_convert_to_un</tt>, this function checks for overflows (RT_ERROR_ARITHMETIC_OVERFLOW).<br>
+ * <tt>result</tt> is not modified if the string is not empty and the conversion fails.
+ * </p>
+ */
+RT_API rt_s rt_char8_convert_to_large_un(const rt_char8 *str, struct rt_large_un *result);
+
+/**
+ * Convert <tt>str_size</tt> decimal digits into a large unsigned integer.
+ *
+ * <p>
+ * Unlike <tt>rt_char8_convert_to_un_with_size</tt>, this function checks for overflows (RT_ERROR_ARITHMETIC_OVERFLOW).<br>
+ * <tt>result</tt> is not modified if the string is not empty and the conversion fails.
+ * </p>
+ */
+RT_API rt_s rt_char8_convert_to_large_un_with_size(const rt_char8 *str, rt_un str_size, struct rt_large_un *result);
 
 /**
  *

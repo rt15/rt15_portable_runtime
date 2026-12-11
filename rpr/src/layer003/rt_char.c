@@ -13,6 +13,9 @@
 #define RT_CHAR_FNV_PRIME 1099511628211ull
 #endif
 
+/* 10^19, the largest power of 10 that fits in a rt_un64. */
+#define RT_CHAR_LARGE_UN_CHUNK_MULTIPLIER 10000000000000000000ull
+
 rt_b rt_char_equals(const rt_char *str1, rt_un str1_size, const rt_char *str2, rt_un str2_size)
 {
 	rt_b ret;
@@ -218,6 +221,72 @@ rt_s rt_char_append_n(rt_n value, rt_un base, rt_char *buffer, rt_un buffer_capa
 		buffer[i] = '-';
 		i++;
 	}
+	buffer[i] = 0;
+	*buffer_size = i;
+	i--;
+	for (; j < i; j++) {
+		tmp_char = buffer[j];
+		buffer[j] = buffer[i];
+		buffer[i] = tmp_char;
+		i--;
+	}
+
+	ret = RT_OK;
+end:
+	if (RT_UNLIKELY(!ret)) {
+		/* Add a zero terminating character if possible. */
+		if (buffer_capacity) {
+			if (*buffer_size >= buffer_capacity)
+				*buffer_size = buffer_capacity - 1;
+			buffer[*buffer_size] = 0;
+		}
+	}
+
+	return ret;
+}
+
+rt_s rt_char_append_large_un(const struct rt_large_un *value, rt_un base, rt_char *buffer, rt_un buffer_capacity, rt_un *buffer_size)
+{
+	struct rt_large_un local_value;
+	rt_un64 chunk_divisor;
+	rt_un chunk_digits_count;
+	rt_un64 chunk;
+	rt_un64 previous_chunk;
+	rt_b last_chunk;
+	rt_char tmp_char;
+	rt_un i, j, k;
+	rt_s ret = RT_FAILED;
+
+	if (RT_UNLIKELY(base < 2 || base > 36))
+		goto end;
+
+	/* Largest power of base that fits in a rt_un64, to perform one large division per chunk of digits. */
+	chunk_divisor = base;
+	chunk_digits_count = 1;
+	while (chunk_divisor <= RT_TYPE_MAX_UN64 / base) {
+		chunk_divisor *= base;
+		chunk_digits_count++;
+	}
+
+	RT_MEMORY_COPY(value, &local_value, sizeof(local_value));
+	i = *buffer_size;
+	j = *buffer_size;
+	do {
+		chunk = rt_large_un_div_un64(&local_value, chunk_divisor, &local_value);
+		last_chunk = rt_large_un_is_zero(&local_value);
+		for (k = 0; k < chunk_digits_count; k++) {
+			/* No leading zeros in the most significant chunk, but at least one digit. */
+			if (last_chunk && !chunk && k)
+				break;
+			if (RT_UNLIKELY(i + 1 >= buffer_capacity))
+				goto end;
+			previous_chunk = chunk;
+			chunk = chunk / base;
+			buffer[i] = _R("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ")[previous_chunk - chunk * base];
+			i++;
+		}
+	} while (!last_chunk);
+
 	buffer[i] = 0;
 	*buffer_size = i;
 	i--;
@@ -670,6 +739,58 @@ rt_s rt_char_convert_to_n_with_size(const rt_char *str, rt_un str_size, rt_n *re
 		local_result = -local_result;
 
 	*result = local_result;
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
+rt_s rt_char_convert_to_large_un(const rt_char *str, struct rt_large_un *result)
+{
+	return rt_char_convert_to_large_un_with_size(str, rt_char_get_size(str), result);
+}
+
+rt_s rt_char_convert_to_large_un_with_size(const rt_char *str, rt_un str_size, struct rt_large_un *result)
+{
+	struct rt_large_un local_result;
+	rt_char character;
+	rt_un64 chunk = 0;
+	rt_un64 chunk_multiplier = 1;
+	rt_un i;
+	rt_s ret = RT_FAILED;
+
+	RT_MEMORY_ZERO(&local_result, sizeof(local_result));
+
+	if (RT_UNLIKELY(!str_size)) {
+		/* The string is empty. */
+		RT_MEMORY_COPY(&local_result, result, sizeof(local_result));
+		rt_error_set_last(RT_ERROR_BAD_ARGUMENTS);
+		goto end;
+	}
+
+	/* Digits are accumulated by chunks of up to 19 digits in a rt_un64 to limit large operations. */
+	for (i = 0; i < str_size; i++) {
+		character = str[i];
+
+		if (RT_UNLIKELY((character < _R('0')) || (character > _R('9')))) {
+			rt_error_set_last(RT_ERROR_BAD_ARGUMENTS);
+			goto end;
+		}
+		chunk = chunk * 10 + character - _R('0');
+		chunk_multiplier *= 10;
+
+		if (chunk_multiplier == RT_CHAR_LARGE_UN_CHUNK_MULTIPLIER || i == str_size - 1) {
+			if (RT_UNLIKELY(rt_large_un_mul_un64(&local_result, chunk_multiplier, &local_result) ||
+			                rt_large_un_add_un64(&local_result, chunk, &local_result))) {
+				rt_error_set_last(RT_ERROR_ARITHMETIC_OVERFLOW);
+				goto end;
+			}
+			chunk = 0;
+			chunk_multiplier = 1;
+		}
+	}
+
+	RT_MEMORY_COPY(&local_result, result, sizeof(local_result));
 
 	ret = RT_OK;
 end:

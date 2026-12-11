@@ -48,6 +48,7 @@
     <ClCompile Include="..\src\auto\zz_test_hash_table.c" />
     <ClCompile Include="..\src\auto\zz_test_heap.c" />
     <ClCompile Include="..\src\auto\zz_test_io_device.c" />
+    <ClCompile Include="..\src\auto\zz_test_large_un.c" />
     <ClCompile Include="..\src\auto\zz_test_library.c" />
     <ClCompile Include="..\src\auto\zz_test_list.c" />
     <ClCompile Include="..\src\auto\zz_test_memory.c" />

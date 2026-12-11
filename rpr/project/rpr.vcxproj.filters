@@ -235,6 +235,9 @@
     <ClCompile Include="..\src\layer007\rt_thread_pool.c">
       <Filter>src\layer007</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\layer001\rt_large_un.c">
+      <Filter>src\layer001</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\include\rpr.h">
@@ -506,6 +509,9 @@
     </ClInclude>
     <ClInclude Include="..\include\layer007\rt_thread_pool.h">
       <Filter>include\layer007</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\layer001\rt_large_un.h">
+      <Filter>include\layer001</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

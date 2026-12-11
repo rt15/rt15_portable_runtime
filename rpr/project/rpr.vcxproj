@@ -19,6 +19,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\src\layer001\rt_large_un.c" />
     <ClCompile Include="..\src\layer001\rt_memory.c" />
     <ClCompile Include="..\src\layer002\rt_binary_search.c" />
     <ClCompile Include="..\src\layer002\rt_buffered_input_stream.c" />
@@ -107,6 +108,7 @@
     <ClInclude Include="..\include\layer001\rt_float.h" />
     <ClInclude Include="..\include\layer001\rt_hash.h" />
     <ClInclude Include="..\include\layer001\rt_input_stream.h" />
+    <ClInclude Include="..\include\layer001\rt_large_un.h" />
     <ClInclude Include="..\include\layer001\rt_memory.h" />
     <ClInclude Include="..\include\layer001\rt_os_headers.h" />
     <ClInclude Include="..\include\layer001\rt_output_stream.h" />

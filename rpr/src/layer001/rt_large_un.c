@@ -1,0 +1,226 @@
+#include "layer001/rt_large_un.h"
+
+/**
+ * Multiply two 64 bits values into a 128 bits value.
+ *
+ * @param high Receives the most significant 64 bits of the product.
+ * @return The least significant 64 bits of the product.
+ */
+static rt_un64 rt_large_un_mul_limbs(rt_un64 limb1, rt_un64 limb2, rt_un64 *high)
+{
+#if defined(RT_DEFINE_VC) && defined(RT_DEFINE_64)
+	return _umul128(limb1, limb2, high);
+#elif defined(RT_DEFINE_GCC) && defined(RT_DEFINE_64)
+	/* __extension__ prevents -Wpedantic warning about non-ISO __int128. */
+	__extension__ typedef unsigned __int128 rt_un128;
+	rt_un128 product;
+
+	product = (rt_un128)limb1 * limb2;
+	*high = (rt_un64)(product >> 64);
+	return (rt_un64)product;
+#else
+	rt_un64 limb1_low = limb1 & 0xFFFFFFFF;
+	rt_un64 limb1_high = limb1 >> 32;
+	rt_un64 limb2_low = limb2 & 0xFFFFFFFF;
+	rt_un64 limb2_high = limb2 >> 32;
+	rt_un64 low_low;
+	rt_un64 high_low;
+	rt_un64 low_high;
+	rt_un64 cross;
+
+	low_low = limb1_low * limb2_low;
+	high_low = limb1_high * limb2_low;
+	low_high = limb1_low * limb2_high;
+
+	/* At most 2 * (2^32 - 1) + (2^32 - 1)^2 = 2^64 - 1, cannot overflow. */
+	cross = (low_low >> 32) + (high_low & 0xFFFFFFFF) + low_high;
+
+	*high = limb1_high * limb2_high + (high_low >> 32) + (cross >> 32);
+	return (cross << 32) | (low_low & 0xFFFFFFFF);
+#endif
+}
+
+/**
+ * Divide the 128 bits value <tt>high</tt>:<tt>low</tt> by <tt>divisor</tt>.
+ *
+ * <p>
+ * <tt>high</tt> must be less than <tt>divisor</tt> so that the quotient fits in 64 bits.<br>
+ * As a result, <tt>divisor</tt> cannot be zero.
+ * </p>
+ *
+ * <p>
+ * The portable version is algorithm divlu from Hacker's Delight (Knuth algorithm D with 32 bits digits).
+ * </p>
+ *
+ * @param remainder Receives the remainder of the division.
+ * @return The quotient of the division.
+ */
+static rt_un64 rt_large_un_div_limbs(rt_un64 high, rt_un64 low, rt_un64 divisor, rt_un64 *remainder)
+{
+#if defined(RT_DEFINE_VC) && defined(RT_DEFINE_64) && _MSC_VER >= 1920
+	return _udiv128(high, low, divisor, remainder);
+#elif defined(RT_DEFINE_GCC) && defined(RT_DEFINE_64)
+	rt_un64 quotient;
+
+	/* No overflow exception as high < divisor. */
+	__asm__(
+		"divq %4"
+		: "=a"(quotient), "=d"(*remainder)
+		: "a"(low), "d"(high), "rm"(divisor)
+		: "cc"
+	);
+	return quotient;
+#else
+	rt_un64 base = (rt_un64)1 << 32;
+	rt_un64 shift = 0;
+	rt_un64 divisor_high;
+	rt_un64 divisor_low;
+	rt_un64 dividend_32;
+	rt_un64 dividend_10;
+	rt_un64 dividend_1;
+	rt_un64 dividend_0;
+	rt_un64 dividend_21;
+	rt_un64 quotient_1;
+	rt_un64 quotient_0;
+	rt_un64 remainder_hat;
+
+	/* Normalize so that the most significant bit of the divisor is set. */
+	while (!(divisor & ((rt_un64)1 << 63))) {
+		divisor <<= 1;
+		shift++;
+	}
+	divisor_high = divisor >> 32;
+	divisor_low = divisor & 0xFFFFFFFF;
+
+	dividend_32 = shift ? (high << shift) | (low >> (64 - shift)) : high;
+	dividend_10 = low << shift;
+	dividend_1 = dividend_10 >> 32;
+	dividend_0 = dividend_10 & 0xFFFFFFFF;
+
+	/* Compute the most significant 32 bits digit of the quotient. */
+	quotient_1 = dividend_32 / divisor_high;
+	remainder_hat = dividend_32 - quotient_1 * divisor_high;
+	while (quotient_1 >= base || quotient_1 * divisor_low > (remainder_hat << 32) + dividend_1) {
+		quotient_1--;
+		remainder_hat += divisor_high;
+		if (remainder_hat >= base)
+			break;
+	}
+
+	/* Wraps modulo 2^64 but the true value fits. */
+	dividend_21 = (dividend_32 << 32) + dividend_1 - quotient_1 * divisor;
+
+	/* Compute the least significant 32 bits digit of the quotient. */
+	quotient_0 = dividend_21 / divisor_high;
+	remainder_hat = dividend_21 - quotient_0 * divisor_high;
+	while (quotient_0 >= base || quotient_0 * divisor_low > (remainder_hat << 32) + dividend_0) {
+		quotient_0--;
+		remainder_hat += divisor_high;
+		if (remainder_hat >= base)
+			break;
+	}
+
+	/* Denormalize the remainder. */
+	*remainder = ((dividend_21 << 32) + dividend_0 - quotient_0 * divisor) >> shift;
+	return (quotient_1 << 32) + quotient_0;
+#endif
+}
+
+rt_b rt_large_un_add(const struct rt_large_un *large_un1, const struct rt_large_un *large_un2, struct rt_large_un *result)
+{
+	rt_un64 carry = 0;
+	rt_un64 sum;
+	rt_un i;
+	rt_b ret;
+
+	for (i = 0; i < RT_LARGE_UN_LIMBS_COUNT; i++) {
+		sum = large_un1->limbs[i] + carry;
+		carry = sum < carry;
+		sum += large_un2->limbs[i];
+		carry += sum < large_un2->limbs[i];
+		result->limbs[i] = sum;
+	}
+
+	ret = carry ? RT_TRUE : RT_FALSE;
+	return ret;
+}
+
+rt_b rt_large_un_add_un64(const struct rt_large_un *large_un1, rt_un64 un2, struct rt_large_un *result)
+{
+	rt_un64 carry = un2;
+	rt_un64 sum;
+	rt_un i;
+	rt_b ret;
+
+	for (i = 0; i < RT_LARGE_UN_LIMBS_COUNT; i++) {
+		sum = large_un1->limbs[i] + carry;
+		carry = sum < carry;
+		result->limbs[i] = sum;
+	}
+
+	ret = carry ? RT_TRUE : RT_FALSE;
+	return ret;
+}
+
+rt_b rt_large_un_mul_un64(const struct rt_large_un *large_un1, rt_un64 un2, struct rt_large_un *result)
+{
+	rt_un64 carry = 0;
+	rt_un64 low;
+	rt_un64 high;
+	rt_un i;
+	rt_b ret;
+
+	for (i = 0; i < RT_LARGE_UN_LIMBS_COUNT; i++) {
+		low = rt_large_un_mul_limbs(large_un1->limbs[i], un2, &high);
+		low += carry;
+		/* high is at most 2^64 - 2, cannot overflow. */
+		high += low < carry;
+		result->limbs[i] = low;
+		carry = high;
+	}
+
+	ret = carry ? RT_TRUE : RT_FALSE;
+	return ret;
+}
+
+rt_un64 rt_large_un_div_un64(const struct rt_large_un *large_un1, rt_un64 un2, struct rt_large_un *result)
+{
+	rt_un64 remainder = 0;
+	rt_un i;
+
+	/* From the most significant limb, the remainder of a limb becomes the high part of the next dividend. */
+	i = RT_LARGE_UN_LIMBS_COUNT;
+	while (i--)
+		result->limbs[i] = rt_large_un_div_limbs(remainder, large_un1->limbs[i], un2, &remainder);
+
+	return remainder;
+}
+
+rt_b rt_large_un_is_zero(const struct rt_large_un *large_un)
+{
+	rt_un64 bits = 0;
+	rt_un i;
+	rt_b ret;
+
+	for (i = 0; i < RT_LARGE_UN_LIMBS_COUNT; i++)
+		bits |= large_un->limbs[i];
+
+	ret = bits ? RT_FALSE : RT_TRUE;
+	return ret;
+}
+
+rt_n rt_large_un_compare(const struct rt_large_un *large_un1, const struct rt_large_un *large_un2)
+{
+	rt_un i;
+	rt_n ret = 0;
+
+	i = RT_LARGE_UN_LIMBS_COUNT;
+	while (i--) {
+		if (large_un1->limbs[i] != large_un2->limbs[i]) {
+			ret = (large_un1->limbs[i] > large_un2->limbs[i]) ? 1 : -1;
+			break;
+		}
+	}
+
+	return ret;
+}

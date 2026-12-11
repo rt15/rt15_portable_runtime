@@ -3,6 +3,7 @@
 /* Layer 001. */
 rt_s zz_test_atomic(void);
 rt_s zz_test_memory(void);
+rt_s zz_test_large_un(void);
 
 /* Layer 002. */
 rt_s zz_test_binary_search(void);
@@ -117,6 +118,8 @@ rt_s zz_auto_tests(void)
 	if (RT_UNLIKELY(!zz_test_atomic())) goto end;
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_memory", output_stream))) goto end;
 	if (RT_UNLIKELY(!zz_test_memory())) goto end;
+	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_large_un", output_stream))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un())) goto end;
 
 	/* Layer 002. */
 	if (RT_UNLIKELY(!zz_auto_tests_log("zz_test_binary_search", output_stream))) goto end;
