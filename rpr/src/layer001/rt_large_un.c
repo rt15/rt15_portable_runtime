@@ -162,6 +162,50 @@ rt_b rt_large_un_add_un64(const struct rt_large_un *large_un1, rt_un64 un2, stru
 	return ret;
 }
 
+rt_b rt_large_un_mul(const struct rt_large_un *large_un1, const struct rt_large_un *large_un2, struct rt_large_un *result)
+{
+	/* Product accumulated locally as result can point to an operand. */
+	rt_un64 product[RT_LARGE_UN_LIMBS_COUNT];
+	rt_un64 carry;
+	rt_un64 low;
+	rt_un64 high;
+	rt_un i, j;
+	rt_b ret = RT_FALSE;
+
+	for (i = 0; i < RT_LARGE_UN_LIMBS_COUNT; i++)
+		product[i] = 0;
+
+	/* Schoolbook multiplication, truncated to RT_LARGE_UN_LIMBS_COUNT limbs. */
+	for (i = 0; i < RT_LARGE_UN_LIMBS_COUNT; i++) {
+		if (!large_un1->limbs[i])
+			continue;
+		carry = 0;
+		for (j = 0; j < RT_LARGE_UN_LIMBS_COUNT; j++) {
+			if (i + j < RT_LARGE_UN_LIMBS_COUNT) {
+				low = rt_large_un_mul_limbs(large_un1->limbs[i], large_un2->limbs[j], &high);
+				/* At most (2^64 - 1)^2 + 2 * (2^64 - 1) = 2^128 - 1, high cannot overflow. */
+				low += carry;
+				high += low < carry;
+				low += product[i + j];
+				high += low < product[i + j];
+				product[i + j] = low;
+				carry = high;
+			} else if (large_un2->limbs[j]) {
+				/* Non-zero product of weight 2^(64 * (i + j)) with i + j >= RT_LARGE_UN_LIMBS_COUNT. */
+				ret = RT_TRUE;
+			}
+		}
+		/* Carry out of the most significant limb. */
+		if (carry)
+			ret = RT_TRUE;
+	}
+
+	for (i = 0; i < RT_LARGE_UN_LIMBS_COUNT; i++)
+		result->limbs[i] = product[i];
+
+	return ret;
+}
+
 rt_b rt_large_un_mul_un64(const struct rt_large_un *large_un1, rt_un64 un2, struct rt_large_un *result)
 {
 	rt_un64 carry = 0;

@@ -84,6 +84,32 @@ end:
 	return ret;
 }
 
+static rt_s zz_test_large_un_mul(const struct rt_large_un *large_un1, const struct rt_large_un *large_un2, rt_b overflow_expected, const rt_char *expected)
+{
+	struct rt_large_un value;
+	rt_b returned;
+	rt_s ret = RT_FAILED;
+
+	returned = rt_large_un_mul(large_un1, large_un2, &value);
+	if (RT_UNLIKELY(!RT_MEMORY_XNOR(returned, overflow_expected)))
+		goto end;
+
+	if (RT_UNLIKELY(!zz_test_large_un_check_result(&value, 10, expected)))
+		goto end;
+
+	/* Multiplication is commutative. */
+	returned = rt_large_un_mul(large_un2, large_un1, &value);
+	if (RT_UNLIKELY(!RT_MEMORY_XNOR(returned, overflow_expected)))
+		goto end;
+
+	if (RT_UNLIKELY(!zz_test_large_un_check_result(&value, 10, expected)))
+		goto end;
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
 static rt_s zz_test_large_un_mul_un64(const struct rt_large_un *large_un1, rt_un64 un2, rt_b overflow_expected, const rt_char *expected)
 {
 	struct rt_large_un value;
@@ -220,6 +246,10 @@ static rt_s zz_test_large_un_aliasing(const struct rt_large_un *large_un1)
 	if (RT_UNLIKELY(rt_large_un_add_un64(&value, 1, &value))) goto end;
 	if (RT_UNLIKELY(!zz_test_large_un_check_result(&value, 10, _R("11111111111111111111111111111111111111111111111111111111111111111111111111112")))) goto end;
 
+	RT_MEMORY_COPY(large_un1, &value, sizeof(value));
+	if (RT_UNLIKELY(!rt_large_un_mul(&value, &value, &value))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_check_result(&value, 10, _R("89407712366691512567395281141130726918625900778651451548178064626666756982961")))) goto end;
+
 	ret = RT_OK;
 end:
 	return ret;
@@ -232,8 +262,13 @@ rt_s zz_test_large_un(void)
 	struct rt_large_un large_un3;
 	struct rt_large_un large_un4;
 	struct rt_large_un large_un5;
+	struct rt_large_un large_un6;
+	struct rt_large_un large_un7;
+	struct rt_large_un large_un8;
+	struct rt_large_un large_un9;
 	struct rt_large_un zero;
 	struct rt_large_un one;
+	struct rt_large_un two;
 	struct rt_large_un max;
 	rt_s ret = RT_FAILED;
 
@@ -242,8 +277,13 @@ rt_s zz_test_large_un(void)
 	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("18446744073709551616"), &large_un3))) goto end;
 	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("18446744073709551615"), &large_un4))) goto end;
 	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("6277101735386680763835789423207666416102355444464034512895"), &large_un5))) goto end;
+	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("340282366920938463463374607431768211456"), &large_un6))) goto end;
+	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("57896044618658097711785492504343953926634992332820282019728792003956564819968"), &large_un7))) goto end;
+	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("340282366920938463463374607431768211455"), &large_un8))) goto end;
+	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("340282366920938463463374607431768211457"), &large_un9))) goto end;
 	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("0"), &zero))) goto end;
 	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("1"), &one))) goto end;
+	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("2"), &two))) goto end;
 	if (RT_UNLIKELY(!rt_char_convert_to_large_un(_R("115792089237316195423570985008687907853269984665640564039457584007913129639935"), &max))) goto end;
 
 	if (RT_UNLIKELY(rt_large_un_compare(&large_un1, &large_un1))) goto end;
@@ -279,6 +319,19 @@ rt_s zz_test_large_un(void)
 	if (RT_UNLIKELY(!zz_test_large_un_mul_un64(&max, 2, RT_TRUE, _R("115792089237316195423570985008687907853269984665640564039457584007913129639934")))) goto end;
 	if (RT_UNLIKELY(!zz_test_large_un_mul_un64(&max, 0, RT_FALSE, _R("0")))) goto end;
 	if (RT_UNLIKELY(!zz_test_large_un_mul_un64(&max, 1, RT_FALSE, _R("115792089237316195423570985008687907853269984665640564039457584007913129639935")))) goto end;
+
+	if (RT_UNLIKELY(!zz_test_large_un_mul(&large_un3, &large_un3, RT_FALSE, _R("340282366920938463463374607431768211456")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_mul(&large_un4, &large_un4, RT_FALSE, _R("340282366920938463426481119284349108225")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_mul(&large_un5, &large_un3, RT_FALSE, _R("115792089237316195423570985008687907853269984665640564039439137263839420088320")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_mul(&large_un5, &large_un5, RT_TRUE, _R("115792089237316195411016781537914546325598405819225231207252873118985060614145")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_mul(&large_un1, &large_un2, RT_TRUE, _R("63023335496066829711219577273573545983981816891662339056898545245420384325986")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_mul(&max, &max, RT_TRUE, _R("1")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_mul(&large_un6, &large_un6, RT_TRUE, _R("0")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_mul(&large_un7, &two, RT_TRUE, _R("0")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_mul(&large_un8, &large_un9, RT_FALSE, _R("115792089237316195423570985008687907853269984665640564039457584007913129639935")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_mul(&max, &one, RT_FALSE, _R("115792089237316195423570985008687907853269984665640564039457584007913129639935")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_mul(&max, &zero, RT_FALSE, _R("0")))) goto end;
+	if (RT_UNLIKELY(!zz_test_large_un_mul(&zero, &zero, RT_FALSE, _R("0")))) goto end;
 
 	if (RT_UNLIKELY(!zz_test_large_un_div_un64(&max, 10, 5, _R("11579208923731619542357098500868790785326998466564056403945758400791312963993")))) goto end;
 	if (RT_UNLIKELY(!zz_test_large_un_div_un64(&large_un1, RT_TYPE_MAX_UN64, 5777540793985962206ull, _R("602334540269724685592348621339475603793002367046320660247")))) goto end;
