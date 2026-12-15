@@ -114,3 +114,9 @@ rt_n rt_decimal_compare(const struct rt_decimal *decimal1, const struct rt_decim
 
 	return ret;
 }
+
+void rt_decimal_negate(const struct rt_decimal *decimal, struct rt_decimal *result)
+{
+	result->scale = decimal->scale;
+	rt_large_n_negate(&decimal->coefficient, &result->coefficient);
+}

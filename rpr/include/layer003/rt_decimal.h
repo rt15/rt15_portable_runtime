@@ -49,4 +49,13 @@ RT_API rt_s rt_decimal_create_from_large_n(struct rt_decimal *decimal, const str
  */
 RT_API rt_n rt_decimal_compare(const struct rt_decimal *decimal1, const struct rt_decimal *decimal2);
 
+/**
+ * Store the opposite of <tt>decimal</tt> in <tt>result</tt>.
+ *
+ * <p>
+ * <tt>result</tt> can safely point to <tt>decimal</tt>.
+ * </p>
+ */
+RT_API void rt_decimal_negate(const struct rt_decimal *decimal, struct rt_decimal *result);
+
 #endif /* RT_DECIMAL_H */

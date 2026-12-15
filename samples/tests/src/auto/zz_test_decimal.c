@@ -62,11 +62,42 @@ end:
 	return ret;
 }
 
+static rt_s zz_test_decimal_negate(void)
+{
+	struct rt_decimal decimal;
+	struct rt_decimal one;
+	struct rt_decimal minus_one;
+	struct rt_decimal zero;
+	struct rt_decimal result;
+	rt_s ret = RT_FAILED;
+
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal, 10, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&one, 1, 0))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&minus_one, -1, 0))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&zero, 0, 0))) goto end;
+
+	if (RT_UNLIKELY(rt_decimal_compare(&decimal, &one))) goto end;
+	rt_decimal_negate(&decimal, &result);
+	if (RT_UNLIKELY(rt_decimal_compare(&decimal, &one))) goto end;
+	if (RT_UNLIKELY(rt_decimal_compare(&result, &minus_one))) goto end;
+	rt_decimal_negate(&result, &result);
+	if (RT_UNLIKELY(rt_decimal_compare(&result, &one))) goto end;
+
+	if (RT_UNLIKELY(zero.coefficient.negative)) goto end;
+	rt_decimal_negate(&zero, &result);
+	if (RT_UNLIKELY(result.coefficient.negative)) goto end;
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
 rt_s zz_test_decimal(void)
 {
 	rt_s ret = RT_FAILED;
 
 	if (RT_UNLIKELY(!zz_test_decimal_compare())) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_negate())) goto end;
 
 	ret = RT_OK;
 end:
