@@ -7,7 +7,7 @@
 /**
  * @file
  * Fixed-point decimal.
- * 
+ *
  * <p>
  * The value is <tt>coefficient * 10^-scale</tt>.<br>
  * The scale is preserved: 1.0 and 1.00 have different representations but are considered to be equal.<br>
@@ -54,7 +54,7 @@ RT_API rt_b rt_decimal_is_zero(const struct rt_decimal *decimal);
 
 /**
  * Compare <tt>decimal1</tt> and <tt>decimal2</tt>.
- * 
+ *
  * <p>
  * 1.0 is considered to be equal to 1.00.
  * </p>
@@ -62,5 +62,20 @@ RT_API rt_b rt_decimal_is_zero(const struct rt_decimal *decimal);
  * @return A negative value if <tt>decimal1</tt> is less than <tt>decimal2</tt>, zero if they are equal, a positive value if <tt>decimal1</tt> is greater than <tt>decimal2</tt>.
  */
 RT_API rt_n rt_decimal_compare(const struct rt_decimal *decimal1, const struct rt_decimal *decimal2);
+
+/**
+ * Adjust the scale to get rid of trailing zeros.
+ *
+ * <p>
+ * 1.500 becomes 15 at scale 1.<br>
+ * 1500 at scale 0 is left unchanged.<br>
+ * 0.000 becomes 0 at scale 0.
+ * </p>
+ *
+ * <p>
+ * <tt>result</tt> can safely point to <tt>decimal</tt>.
+ * </p>
+ */
+RT_API void rt_decimal_normalize(const struct rt_decimal *decimal, struct rt_decimal *result);
 
 #endif /* RT_DECIMAL_H */

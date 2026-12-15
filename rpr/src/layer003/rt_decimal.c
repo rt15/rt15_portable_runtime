@@ -125,3 +125,18 @@ rt_n rt_decimal_compare(const struct rt_decimal *decimal1, const struct rt_decim
 
 	return ret;
 }
+
+void rt_decimal_normalize(const struct rt_decimal *decimal, struct rt_decimal *result)
+{
+	struct rt_large_un quotient;
+
+	if (decimal != result)
+		RT_MEMORY_COPY(decimal, result, sizeof(*result));
+
+	while (result->scale) {
+		if (rt_large_un_div_un64(&result->coefficient.magnitude, 10, &quotient))
+			break;
+		RT_MEMORY_COPY(&quotient, &result->coefficient.magnitude, sizeof(quotient));
+		result->scale--;
+	}
+}

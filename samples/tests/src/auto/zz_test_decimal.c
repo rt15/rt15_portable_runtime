@@ -1,5 +1,18 @@
 #include <rpr.h>
 
+static rt_s zz_test_decimal_check(struct rt_decimal *decimal, rt_un expected_magnitude, rt_b expected_negative, rt_un expected_scale)
+{
+	rt_s ret = RT_FAILED;
+
+	if (RT_UNLIKELY(decimal->coefficient.magnitude.limbs[0] != expected_magnitude)) goto end;
+	if (RT_UNLIKELY(!RT_MEMORY_XNOR(decimal->coefficient.negative, expected_negative))) goto end;
+	if (RT_UNLIKELY(decimal->scale != expected_scale)) goto end;
+	
+	ret = RT_OK;
+end:
+	return ret;
+}
+
 static rt_s zz_test_decimal_compare(void)
 {
 	struct rt_decimal decimal1;
@@ -115,6 +128,46 @@ end:
 	return ret;
 }
 
+static rt_s zz_test_decimal_normalize(void)
+{
+	struct rt_decimal decimal;
+	struct rt_decimal result;
+	rt_s ret = RT_FAILED;
+
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal, 10, 1))) goto end;
+	rt_decimal_normalize(&decimal, &result);
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 1, RT_FALSE, 0))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal, 10, RT_FALSE, 1))) goto end;
+
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal, 10, 1))) goto end;
+	rt_decimal_normalize(&decimal, &decimal);
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal, 1, RT_FALSE, 0))) goto end;
+
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal, 0, 10))) goto end;
+	rt_decimal_normalize(&decimal, &decimal);
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal, 0, RT_FALSE, 0))) goto end;
+
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal, -10, 1))) goto end;
+	rt_decimal_normalize(&decimal, &decimal);
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal, 1, RT_TRUE, 0))) goto end;
+
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal, 1500, 1))) goto end;
+	rt_decimal_normalize(&decimal, &decimal);
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal, 150, RT_FALSE, 0))) goto end;
+
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal, 1500, 3))) goto end;
+	rt_decimal_normalize(&decimal, &decimal);
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal, 15, RT_FALSE, 1))) goto end;
+
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal, 15, 1))) goto end;
+	rt_decimal_normalize(&decimal, &decimal);
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal, 15, RT_FALSE, 1))) goto end;
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
 rt_s zz_test_decimal(void)
 {
 	rt_s ret = RT_FAILED;
@@ -122,6 +175,7 @@ rt_s zz_test_decimal(void)
 	if (RT_UNLIKELY(!zz_test_decimal_compare())) goto end;
 	if (RT_UNLIKELY(!zz_test_decimal_negate())) goto end;
 	if (RT_UNLIKELY(!zz_test_decimal_is_zero())) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_normalize())) goto end;
 
 	ret = RT_OK;
 end:
