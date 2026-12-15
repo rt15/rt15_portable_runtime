@@ -15,10 +15,10 @@ static rt_s zz_test_large_n_check_result(const struct rt_large_n *value, rt_un b
 	expected_size = rt_char_get_size(expected);
 
 	/* Zero is never negative. */
-	if (RT_UNLIKELY(rt_large_n_is_zero(value) && rt_large_n_is_negative(value)))
+	if (RT_UNLIKELY(rt_large_n_is_zero(value) && value->negative))
 		goto end;
 
-	if (RT_UNLIKELY(!RT_MEMORY_XNOR(rt_large_n_is_negative(value), expected[0] == _R('-'))))
+	if (RT_UNLIKELY(!RT_MEMORY_XNOR(value->negative, expected[0] == _R('-'))))
 		goto end;
 
 	if (base == 10) {
@@ -269,7 +269,7 @@ static rt_s zz_test_large_n_div(const struct rt_large_n *large_n1, const struct 
 		goto end;
 
 	/* The remainder is zero or has the sign of the dividend. */
-	if (RT_UNLIKELY(!rt_large_n_is_zero(&remainder) && !RT_MEMORY_XNOR(rt_large_n_is_negative(&remainder), rt_large_n_is_negative(large_n1))))
+	if (RT_UNLIKELY(!rt_large_n_is_zero(&remainder) && !RT_MEMORY_XNOR(remainder.negative, large_n1->negative)))
 		goto end;
 
 	/* quotient * large_n2 + remainder must give large_n1, without wrapping. */
@@ -572,10 +572,10 @@ rt_s zz_test_large_n(void)
 
 	if (RT_UNLIKELY(!rt_large_n_is_zero(&zero))) goto end;
 	if (RT_UNLIKELY(rt_large_n_is_zero(&minus_one))) goto end;
-	if (RT_UNLIKELY(rt_large_n_is_negative(&zero))) goto end;
-	if (RT_UNLIKELY(rt_large_n_is_negative(&one))) goto end;
-	if (RT_UNLIKELY(!rt_large_n_is_negative(&minus_one))) goto end;
-	if (RT_UNLIKELY(!rt_large_n_is_negative(&minus_max))) goto end;
+	if (RT_UNLIKELY(zero.negative)) goto end;
+	if (RT_UNLIKELY(one.negative)) goto end;
+	if (RT_UNLIKELY(!minus_one.negative)) goto end;
+	if (RT_UNLIKELY(!minus_max.negative)) goto end;
 
 	if (RT_UNLIKELY(!zz_test_large_n_create())) goto end;
 	if (RT_UNLIKELY(!zz_test_large_n_negate(&large_n1, &zero))) goto end;

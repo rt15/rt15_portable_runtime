@@ -185,14 +185,6 @@ rt_b rt_large_n_is_zero(const struct rt_large_n *large_n)
 	return rt_large_un_is_zero(&large_n->magnitude);
 }
 
-rt_b rt_large_n_is_negative(const struct rt_large_n *large_n)
-{
-	rt_b ret;
-
-	ret = large_n->negative ? RT_TRUE : RT_FALSE;
-	return ret;
-}
-
 rt_n rt_large_n_compare(const struct rt_large_n *large_n1, const struct rt_large_n *large_n2)
 {
 	rt_n ret;

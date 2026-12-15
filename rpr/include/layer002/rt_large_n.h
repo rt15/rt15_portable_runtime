@@ -146,11 +146,6 @@ RT_API void rt_large_n_negate(const struct rt_large_n *large_n, struct rt_large_
 RT_API rt_b rt_large_n_is_zero(const struct rt_large_n *large_n);
 
 /**
- * @return RT_TRUE if <tt>large_n</tt> is strictly negative.
- */
-RT_API rt_b rt_large_n_is_negative(const struct rt_large_n *large_n);
-
-/**
  * Compare <tt>large_n1</tt> and <tt>large_n2</tt>.
  *
  * @return A negative value if <tt>large_n1</tt> is less than <tt>large_n2</tt>, zero if they are equal, a positive value if <tt>large_n1</tt> is greater than <tt>large_n2</tt>.
