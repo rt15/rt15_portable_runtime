@@ -39,6 +39,20 @@ RT_API rt_s rt_decimal_create(struct rt_decimal *decimal, rt_n64 coefficient, rt
 RT_API rt_s rt_decimal_create_from_large_n(struct rt_decimal *decimal, const struct rt_large_n *coefficient, rt_un scale);
 
 /**
+ * Store the opposite of <tt>decimal</tt> in <tt>result</tt>.
+ *
+ * <p>
+ * <tt>result</tt> can safely point to <tt>decimal</tt>.
+ * </p>
+ */
+RT_API void rt_decimal_negate(const struct rt_decimal *decimal, struct rt_decimal *result);
+
+/**
+ * @return RT_TRUE if <tt>decimal</tt> is zero.
+ */
+RT_API rt_b rt_decimal_is_zero(const struct rt_decimal *decimal);
+
+/**
  * Compare <tt>decimal1</tt> and <tt>decimal2</tt>.
  * 
  * <p>
@@ -48,14 +62,5 @@ RT_API rt_s rt_decimal_create_from_large_n(struct rt_decimal *decimal, const str
  * @return A negative value if <tt>decimal1</tt> is less than <tt>decimal2</tt>, zero if they are equal, a positive value if <tt>decimal1</tt> is greater than <tt>decimal2</tt>.
  */
 RT_API rt_n rt_decimal_compare(const struct rt_decimal *decimal1, const struct rt_decimal *decimal2);
-
-/**
- * Store the opposite of <tt>decimal</tt> in <tt>result</tt>.
- *
- * <p>
- * <tt>result</tt> can safely point to <tt>decimal</tt>.
- * </p>
- */
-RT_API void rt_decimal_negate(const struct rt_decimal *decimal, struct rt_decimal *result);
 
 #endif /* RT_DECIMAL_H */

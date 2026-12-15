@@ -92,12 +92,36 @@ end:
 	return ret;
 }
 
+static rt_s zz_test_decimal_is_zero(void)
+{
+	struct rt_decimal zero0;
+	struct rt_decimal zero2;
+	struct rt_decimal one;
+	struct rt_decimal minus_one;
+	rt_s ret = RT_FAILED;
+
+	if (RT_UNLIKELY(!rt_decimal_create(&zero0, 0, 0))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&zero2, 0, 2))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&one, 1, 0))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&minus_one, -1, 0))) goto end;
+
+	if (RT_UNLIKELY(!rt_decimal_is_zero(&zero0))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_is_zero(&zero2))) goto end;
+	if (RT_UNLIKELY(rt_decimal_is_zero(&one))) goto end;
+	if (RT_UNLIKELY(rt_decimal_is_zero(&minus_one))) goto end;
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
 rt_s zz_test_decimal(void)
 {
 	rt_s ret = RT_FAILED;
 
 	if (RT_UNLIKELY(!zz_test_decimal_compare())) goto end;
 	if (RT_UNLIKELY(!zz_test_decimal_negate())) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_is_zero())) goto end;
 
 	ret = RT_OK;
 end:
