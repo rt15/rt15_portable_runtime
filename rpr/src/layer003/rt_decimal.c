@@ -147,6 +147,41 @@ end:
 	return ret;
 }
 
+rt_s rt_decimal_add(const struct rt_decimal *decimal1, const struct rt_decimal *decimal2, struct rt_decimal *result)
+{
+	const struct rt_decimal *adjusted_decimal1;
+	const struct rt_decimal *adjusted_decimal2;
+	struct rt_decimal adjusted_decimal;
+	rt_s ret = RT_FAILED;
+
+	if (decimal1->scale == decimal2->scale) {
+		adjusted_decimal.scale = decimal1->scale;
+		adjusted_decimal1 = decimal1;
+		adjusted_decimal2 = decimal2;
+	} else if (decimal1->scale > decimal2->scale) {
+		if (RT_UNLIKELY(!rt_decimal_set_scale(decimal2, decimal1->scale, &adjusted_decimal)))
+			goto end;
+		adjusted_decimal1 = decimal1;
+		adjusted_decimal2 = &adjusted_decimal;
+	} else {
+		if (RT_UNLIKELY(!rt_decimal_set_scale(decimal1, decimal2->scale, &adjusted_decimal)))
+			goto end;
+		adjusted_decimal1 = &adjusted_decimal;
+		adjusted_decimal2 = decimal2;
+	}
+
+	if (RT_UNLIKELY(rt_large_n_add(&adjusted_decimal1->coefficient, &adjusted_decimal2->coefficient, &adjusted_decimal.coefficient))) {
+		rt_error_set_last(RT_ERROR_ARITHMETIC_OVERFLOW);
+		goto end;
+	}
+
+	RT_MEMORY_COPY(&adjusted_decimal, result, sizeof(*result));
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
 void rt_decimal_negate(const struct rt_decimal *decimal, struct rt_decimal *result)
 {
 	result->scale = decimal->scale;

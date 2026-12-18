@@ -240,6 +240,91 @@ end:
 	return ret;
 }
 
+static rt_s zz_test_decimal_add(void)
+{
+	struct rt_decimal decimal1;
+	struct rt_decimal decimal2;
+	struct rt_decimal result;
+	rt_s ret = RT_FAILED;
+
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, 15, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, 250, 2))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_add(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 400, RT_FALSE, 2))) goto end;
+
+	/* Operands in the other order. */
+	if (RT_UNLIKELY(!rt_decimal_add(&decimal2, &decimal1, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 400, RT_FALSE, 2))) goto end;
+
+	/* Same scale: 1.5 + 2.5. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, 25, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_add(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 40, RT_FALSE, 1))) goto end;
+
+	/* Both negative: -1.5 + -2.50. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, -15, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, -250, 2))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_add(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 400, RT_TRUE, 2))) goto end;
+
+	/* Opposite signs: 1.5 + -2.50 and -1.5 + 2.50. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, 15, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_add(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 100, RT_TRUE, 2))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, -15, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, 250, 2))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_add(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 100, RT_FALSE, 2))) goto end;
+
+	/* Zero is not negative: -1.5 + 1.50. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, 150, 2))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_add(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 0, RT_FALSE, 2))) goto end;
+
+	/* Result pointing to the first operand: 1.5 + 2.50. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, 15, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, 250, 2))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_add(&decimal1, &decimal2, &decimal1))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal1, 400, RT_FALSE, 2))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal2, 250, RT_FALSE, 2))) goto end;
+
+	/* Result pointing to the second operand: 1.5 + 2.50. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, 15, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_add(&decimal1, &decimal2, &decimal2))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal2, 400, RT_FALSE, 2))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal1, 15, RT_FALSE, 1))) goto end;
+
+	/* Both operands and result are the same: 1.5 + 1.5. */
+	if (RT_UNLIKELY(!rt_decimal_add(&decimal1, &decimal1, &decimal1))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal1, 30, RT_FALSE, 1))) goto end;
+
+	/* Overflow of the sum: 1 at scale 77 is 10^77, 10^77 + 10^77 is greater than 2^256. Result is left unchanged. */
+	if (RT_UNLIKELY(!rt_decimal_create(&result, 42, 3))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, 1, 0))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&decimal1, RT_DECIMAL_MAX_SCALE, &decimal1))) goto end;
+	if (RT_UNLIKELY(rt_decimal_add(&decimal1, &decimal1, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 42, RT_FALSE, 3))) goto end;
+
+	/* Overflow while aligning the scales: 10 at scale 77 would be 10^78. Result is left unchanged. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, 10, 0))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, 1, RT_DECIMAL_MAX_SCALE))) goto end;
+	if (RT_UNLIKELY(rt_decimal_add(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 42, RT_FALSE, 3))) goto end;
+	if (RT_UNLIKELY(rt_decimal_add(&decimal2, &decimal1, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 42, RT_FALSE, 3))) goto end;
+
+	/* Known limitation: 2 + -1.1 at scale 77 is 0.9 which fits, but aligning 2 to scale 77 overflows. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, 2, 0))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, -11, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&decimal2, RT_DECIMAL_MAX_SCALE, &decimal2))) goto end;
+	if (RT_UNLIKELY(rt_decimal_add(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 42, RT_FALSE, 3))) goto end;
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
 rt_s zz_test_decimal(void)
 {
 	rt_s ret = RT_FAILED;
@@ -249,6 +334,7 @@ rt_s zz_test_decimal(void)
 	if (RT_UNLIKELY(!zz_test_decimal_is_zero())) goto end;
 	if (RT_UNLIKELY(!zz_test_decimal_normalize())) goto end;
 	if (RT_UNLIKELY(!zz_test_decimal_set_scale())) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_add())) goto end;
 
 	ret = RT_OK;
 end:

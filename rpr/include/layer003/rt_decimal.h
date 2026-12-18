@@ -57,6 +57,23 @@ RT_API rt_s rt_decimal_create_from_large_n(struct rt_decimal *decimal, const str
 RT_API rt_s rt_decimal_set_scale(const struct rt_decimal *decimal, rt_un scale, struct rt_decimal *result);
 
 /**
+ * Add <tt>decimal1</tt> and <tt>decimal2</tt> into <tt>result</tt>.
+ *
+ * <p>
+ * The scale of the result is the maximum of the scales of <tt>decimal1</tt> and <tt>decimal2</tt>.
+ * </p>
+ *
+ * <p>
+ * <tt>result</tt> can safely point to <tt>decimal1</tt> or <tt>decimal2</tt>.
+ * </p>
+ *
+ * <p>
+ * <tt>result</tt> is left unchanged in case of error.
+ * </p>
+ */
+RT_API rt_s rt_decimal_add(const struct rt_decimal *decimal1, const struct rt_decimal *decimal2, struct rt_decimal *result);
+
+/**
  * Store the opposite of <tt>decimal</tt> in <tt>result</tt>.
  *
  * <p>
