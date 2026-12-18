@@ -39,6 +39,24 @@ RT_API rt_s rt_decimal_create(struct rt_decimal *decimal, rt_n64 coefficient, rt
 RT_API rt_s rt_decimal_create_from_large_n(struct rt_decimal *decimal, const struct rt_large_n *coefficient, rt_un scale);
 
 /**
+ * Change the scale of a decimal without changing its value.
+ *
+ * <p>
+ * 150 at scale 1 becomes 1500 at scale 2.<br>
+ * 125 at scale 2 cannot be changed to scale 1 as it would lose a digit.
+ * </p>
+ *
+ * <p>
+ * <tt>result</tt> can safely point to <tt>decimal</tt>.
+ * </p>
+ *
+ * <p>
+ * <tt>result</tt> is left unchanged in case of error.
+ * </p>
+ */
+RT_API rt_s rt_decimal_set_scale(const struct rt_decimal *decimal, rt_un scale, struct rt_decimal *result);
+
+/**
  * Store the opposite of <tt>decimal</tt> in <tt>result</tt>.
  *
  * <p>

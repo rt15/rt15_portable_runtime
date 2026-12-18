@@ -168,6 +168,78 @@ end:
 	return ret;
 }
 
+static rt_s zz_test_decimal_set_scale(void)
+{
+	struct rt_decimal decimal;
+	struct rt_decimal one;
+	struct rt_decimal result;
+	rt_s ret = RT_FAILED;
+
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal, 15, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&decimal, 2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 150, RT_FALSE, 2))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal, 15, RT_FALSE, 1))) goto end;
+
+	/* In place. */
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&decimal, 3, &decimal))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal, 1500, RT_FALSE, 3))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&decimal, 1, &decimal))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal, 15, RT_FALSE, 1))) goto end;
+
+	/* Same scale. */
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&decimal, 1, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 15, RT_FALSE, 1))) goto end;
+
+	/* Negative values. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal, -15, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&decimal, 4, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 15000, RT_TRUE, 4))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&result, 2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 150, RT_TRUE, 2))) goto end;
+
+	/* Lowering the scale would lose a digit: -1.5 to scale 0. Result is left unchanged. */
+	if (RT_UNLIKELY(rt_decimal_set_scale(&decimal, 0, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 150, RT_TRUE, 2))) goto end;
+	if (RT_UNLIKELY(rt_decimal_set_scale(&decimal, 0, &decimal))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal, 15, RT_TRUE, 1))) goto end;
+
+	/* Zero. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal, 0, 10))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&decimal, 0, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 0, RT_FALSE, 0))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&decimal, RT_DECIMAL_MAX_SCALE, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 0, RT_FALSE, RT_DECIMAL_MAX_SCALE))) goto end;
+
+	/* Scale greater than RT_DECIMAL_MAX_SCALE. */
+	if (RT_UNLIKELY(rt_decimal_set_scale(&decimal, RT_DECIMAL_MAX_SCALE + 1, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 0, RT_FALSE, RT_DECIMAL_MAX_SCALE))) goto end;
+
+	/* Several chunks: 1 becomes 10^77 at scale 77 then back to 1. */
+	if (RT_UNLIKELY(!rt_decimal_create(&one, 1, 0))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&one, RT_DECIMAL_MAX_SCALE, &result))) goto end;
+	if (RT_UNLIKELY(result.scale != RT_DECIMAL_MAX_SCALE)) goto end;
+	if (RT_UNLIKELY(rt_decimal_compare(&result, &one))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&result, 0, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 1, RT_FALSE, 0))) goto end;
+
+	/* Overflow: 10 at scale 77 would be 10^78 which is greater than 2^256. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal, 10, 0))) goto end;
+	if (RT_UNLIKELY(rt_decimal_set_scale(&decimal, RT_DECIMAL_MAX_SCALE, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 1, RT_FALSE, 0))) goto end;
+
+	/* Digit lost in a later chunk: 10^25 at scale 50 to scale 20 drops 30 digits, the first 19 are zeros but not the next 11. */
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&one, 25, &decimal))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create_from_large_n(&decimal, &decimal.coefficient, 50))) goto end;
+	if (RT_UNLIKELY(rt_decimal_set_scale(&decimal, 20, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 1, RT_FALSE, 0))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&decimal, 25, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 1, RT_FALSE, 25))) goto end;
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
 rt_s zz_test_decimal(void)
 {
 	rt_s ret = RT_FAILED;
@@ -176,6 +248,7 @@ rt_s zz_test_decimal(void)
 	if (RT_UNLIKELY(!zz_test_decimal_negate())) goto end;
 	if (RT_UNLIKELY(!zz_test_decimal_is_zero())) goto end;
 	if (RT_UNLIKELY(!zz_test_decimal_normalize())) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_set_scale())) goto end;
 
 	ret = RT_OK;
 end:

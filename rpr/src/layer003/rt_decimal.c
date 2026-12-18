@@ -1,6 +1,7 @@
 #include "layer003/rt_decimal.h"
 
 #include "layer001/rt_memory.h"
+#include "layer001/rt_large_un.h"
 #include "layer002/rt_error.h"
 
 /* Largest power of ten that fits in a rt_un64. */
@@ -58,6 +59,33 @@ static rt_b rt_decimal_multiply_by_power_of_ten(const struct rt_large_un *magnit
 	return ret;
 }
 
+/**
+ * Divide <tt>magnitude</tt> by 10^<tt>exponent</tt> and store the truncated quotient in <tt>result</tt>.
+ *
+ * <p>
+ * <tt>result</tt> can safely point to <tt>magnitude</tt>.
+ * </p>
+ *
+ * @return RT_TRUE if non-zero digits have been lost, in which case <tt>result</tt> is the truncated quotient.
+ */
+static rt_b rt_decimal_divide_by_power_of_ten(const struct rt_large_un *magnitude, rt_un exponent, struct rt_large_un *result)
+{
+	rt_un chunk_exponent;
+	rt_b ret = RT_FALSE;
+
+	if (magnitude != result)
+		RT_MEMORY_COPY(magnitude, result, sizeof(*result));
+
+	while (exponent) {
+		chunk_exponent = (exponent > RT_DECIMAL_MAX_UN64_POWER) ? RT_DECIMAL_MAX_UN64_POWER : exponent;
+		if (rt_large_un_div_un64(result, rt_decimal_powers_of_ten[chunk_exponent], result))
+			ret = RT_TRUE;
+		exponent -= chunk_exponent;
+	}
+
+	return ret;
+}
+
 rt_s rt_decimal_create(struct rt_decimal *decimal, rt_n64 coefficient, rt_un scale)
 {
 	rt_large_n_create(&decimal->coefficient, coefficient);
@@ -76,6 +104,43 @@ rt_s rt_decimal_create_from_large_n(struct rt_decimal *decimal, const struct rt_
 	if (coefficient != &decimal->coefficient)
 		RT_MEMORY_COPY(coefficient, &decimal->coefficient, sizeof(decimal->coefficient));
 	decimal->scale = scale;
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
+rt_s rt_decimal_set_scale(const struct rt_decimal *decimal, rt_un scale, struct rt_decimal *result)
+{
+	rt_un existing_scale = decimal->scale;
+	struct rt_large_un magnitude;
+	rt_s ret = RT_FAILED;
+
+	if (existing_scale == scale) {
+		if (decimal != result)
+			RT_MEMORY_COPY(decimal, result, sizeof(struct rt_decimal));
+	} else {
+		if (existing_scale < scale) {
+			if (RT_UNLIKELY(scale > RT_DECIMAL_MAX_SCALE)) {
+				rt_error_set_last(RT_ERROR_BAD_ARGUMENTS);
+				goto end;
+			}
+
+			if (rt_decimal_multiply_by_power_of_ten(&decimal->coefficient.magnitude, scale - existing_scale, &magnitude)) {
+				rt_error_set_last(RT_ERROR_ARITHMETIC_OVERFLOW);
+				goto end;
+			}
+		} else {
+			if (rt_decimal_divide_by_power_of_ten(&decimal->coefficient.magnitude, existing_scale - scale, &magnitude)) {
+				rt_error_set_last(RT_ERROR_BAD_ARGUMENTS);
+				goto end;
+			}
+		}
+
+		RT_MEMORY_COPY(&magnitude, &result->coefficient.magnitude, sizeof(struct rt_large_un));
+		result->coefficient.negative = decimal->coefficient.negative;
+		result->scale = scale;
+	}
 
 	ret = RT_OK;
 end:
