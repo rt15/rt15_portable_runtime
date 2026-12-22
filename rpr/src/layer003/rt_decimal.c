@@ -197,6 +197,31 @@ end:
 	return ret;
 }
 
+rt_s rt_decimal_mul(const struct rt_decimal *decimal1, const struct rt_decimal *decimal2, struct rt_decimal *result)
+{
+	rt_un scale;
+	struct rt_large_n product;
+	rt_s ret = RT_FAILED;
+
+	scale = decimal1->scale + decimal2->scale;
+	if (RT_UNLIKELY(scale > RT_DECIMAL_MAX_SCALE)) {
+		rt_error_set_last(RT_ERROR_ARITHMETIC_OVERFLOW);
+		goto end;
+	}
+
+	if (RT_UNLIKELY(rt_large_n_mul(&decimal1->coefficient, &decimal2->coefficient, &product))) {
+		rt_error_set_last(RT_ERROR_ARITHMETIC_OVERFLOW);
+		goto end;
+	}
+
+	RT_MEMORY_COPY(&product, &result->coefficient, sizeof(product));
+	result->scale = scale;
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
 void rt_decimal_negate(const struct rt_decimal *decimal, struct rt_decimal *result)
 {
 	result->scale = decimal->scale;

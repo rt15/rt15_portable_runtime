@@ -356,6 +356,83 @@ end:
 	return ret;
 }
 
+static rt_s zz_test_decimal_mul(void)
+{
+	struct rt_decimal decimal1;
+	struct rt_decimal decimal2;
+	struct rt_decimal result;
+	rt_s ret = RT_FAILED;
+
+	/* 1.5 * 2.25. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, 15, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, 225, 2))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_mul(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 3375, RT_FALSE, 3))) goto end;
+
+	/* -1.5 * 2.25. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, -15, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_mul(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 3375, RT_TRUE, 3))) goto end;
+
+	/* 2.25 * -1.5. */
+	if (RT_UNLIKELY(!rt_decimal_mul(&decimal2, &decimal1, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 3375, RT_TRUE, 3))) goto end;
+
+	/* -1.5 * -2.25. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, -225, 2))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_mul(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 3375, RT_FALSE, 3))) goto end;
+
+	/* Zero is not negative: -1.5 * 0.00. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, 0, 2))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_mul(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 0, RT_FALSE, 3))) goto end;
+
+	/* Result pointing to the first operand: 1.5 * 2.25. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, 15, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, 225, 2))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_mul(&decimal1, &decimal2, &decimal1))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal1, 3375, RT_FALSE, 3))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal2, 225, RT_FALSE, 2))) goto end;
+
+	/* Result pointing to the second operand: 1.5 * 2.25. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, 15, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_mul(&decimal1, &decimal2, &decimal2))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal2, 3375, RT_FALSE, 3))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal1, 15, RT_FALSE, 1))) goto end;
+
+	/* Both operands and result are the same: 1.5 * 1.5. */
+	if (RT_UNLIKELY(!rt_decimal_mul(&decimal1, &decimal1, &decimal1))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal1, 225, RT_FALSE, 2))) goto end;
+
+	/* Scale overflow: 0.5 at scale 40 * 2 at scale 38 would be at scale 78. Result is left unchanged. */
+	if (RT_UNLIKELY(!rt_decimal_create(&result, 42, 3))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, 5, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&decimal1, 40, &decimal1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, 2, 0))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&decimal2, 38, &decimal2))) goto end;
+	if (RT_UNLIKELY(rt_decimal_mul(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 42, RT_FALSE, 3))) goto end;
+
+	/* Normalizing the operands fixes it: 0.5 * 2 = 1.0. */
+	rt_decimal_normalize(&decimal1, &decimal1);
+	rt_decimal_normalize(&decimal2, &decimal2);
+	if (RT_UNLIKELY(!rt_decimal_mul(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 10, RT_FALSE, 1))) goto end;
+
+	/* Coefficient overflow: 1 at scale 77 is 10^77, multiplied by 10 gives 10^78 which is greater than 2^256. Result is left unchanged. */
+	if (RT_UNLIKELY(!rt_decimal_create(&result, 42, 3))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, 1, 0))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_set_scale(&decimal1, RT_DECIMAL_MAX_SCALE, &decimal1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, 10, 0))) goto end;
+	if (RT_UNLIKELY(rt_decimal_mul(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 42, RT_FALSE, 3))) goto end;
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
 rt_s zz_test_decimal(void)
 {
 	rt_s ret = RT_FAILED;
@@ -367,6 +444,7 @@ rt_s zz_test_decimal(void)
 	if (RT_UNLIKELY(!zz_test_decimal_set_scale())) goto end;
 	if (RT_UNLIKELY(!zz_test_decimal_add())) goto end;
 	if (RT_UNLIKELY(!zz_test_decimal_sub())) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_mul())) goto end;
 
 	ret = RT_OK;
 end:

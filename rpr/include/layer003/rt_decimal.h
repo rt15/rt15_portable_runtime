@@ -96,6 +96,26 @@ RT_API rt_s rt_decimal_add(const struct rt_decimal *decimal1, const struct rt_de
 RT_API rt_s rt_decimal_sub(const struct rt_decimal *decimal1, const struct rt_decimal *decimal2, struct rt_decimal *result);
 
 /**
+ * Multiply <tt>decimal1</tt> by <tt>decimal2</tt> and store the result in <tt>result</tt>.
+ *
+ * <p>
+ * The scale of the result is the sum of the scales of <tt>decimal1</tt> and <tt>decimal2</tt>.<br>
+ * The function fails if the sum is more than <tt>RT_DECIMAL_MAX_SCALE</tt>.<br>
+ * If the operands may have useless trailing zeros, consider calling <tt>rt_decimal_normalize</tt> on them first.<br>
+ * It reduces the scale and the coefficient of the result, avoiding failures such as 0.5 at scale 40 multiplied by 2.0 at scale 40.
+ * </p>
+ *
+ * <p>
+ * <tt>result</tt> can safely point to <tt>decimal1</tt> or <tt>decimal2</tt>.
+ * </p>
+ *
+ * <p>
+ * <tt>result</tt> is left unchanged in case of error.
+ * </p>
+ */
+RT_API rt_s rt_decimal_mul(const struct rt_decimal *decimal1, const struct rt_decimal *decimal2, struct rt_decimal *result);
+
+/**
  * Store the opposite of <tt>decimal</tt> in <tt>result</tt>.
  *
  * <p>
