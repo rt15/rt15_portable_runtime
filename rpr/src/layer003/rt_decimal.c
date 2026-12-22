@@ -182,6 +182,21 @@ end:
 	return ret;
 }
 
+rt_s rt_decimal_sub(const struct rt_decimal *decimal1, const struct rt_decimal *decimal2, struct rt_decimal *result)
+{
+	struct rt_decimal decimal2_opposite;
+	rt_s ret = RT_FAILED;
+
+	rt_decimal_negate(decimal2, &decimal2_opposite);
+
+	if (RT_UNLIKELY(!rt_decimal_add(decimal1, &decimal2_opposite, result)))
+		goto end;
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
 void rt_decimal_negate(const struct rt_decimal *decimal, struct rt_decimal *result)
 {
 	result->scale = decimal->scale;

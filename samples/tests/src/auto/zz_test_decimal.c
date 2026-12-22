@@ -325,6 +325,37 @@ end:
 	return ret;
 }
 
+static rt_s zz_test_decimal_sub(void)
+{
+	struct rt_decimal decimal1;
+	struct rt_decimal decimal2;
+	struct rt_decimal result;
+	rt_s ret = RT_FAILED;
+
+	/* 1.5 - 2.50. */
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal1, 15, 1))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_create(&decimal2, 250, 2))) goto end;
+	if (RT_UNLIKELY(!rt_decimal_sub(&decimal1, &decimal2, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 100, RT_TRUE, 2))) goto end;
+
+	/* 2.50 - 1.5. */
+	if (RT_UNLIKELY(!rt_decimal_sub(&decimal2, &decimal1, &result))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&result, 100, RT_FALSE, 2))) goto end;
+
+	/* Result pointing to the second operand: 1.5 - 2.50. */
+	if (RT_UNLIKELY(!rt_decimal_sub(&decimal1, &decimal2, &decimal2))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal2, 100, RT_TRUE, 2))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal1, 15, RT_FALSE, 1))) goto end;
+
+	/* Zero is not negative: 1.5 - 1.5. */
+	if (RT_UNLIKELY(!rt_decimal_sub(&decimal1, &decimal1, &decimal1))) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_check(&decimal1, 0, RT_FALSE, 1))) goto end;
+
+	ret = RT_OK;
+end:
+	return ret;
+}
+
 rt_s zz_test_decimal(void)
 {
 	rt_s ret = RT_FAILED;
@@ -335,6 +366,7 @@ rt_s zz_test_decimal(void)
 	if (RT_UNLIKELY(!zz_test_decimal_normalize())) goto end;
 	if (RT_UNLIKELY(!zz_test_decimal_set_scale())) goto end;
 	if (RT_UNLIKELY(!zz_test_decimal_add())) goto end;
+	if (RT_UNLIKELY(!zz_test_decimal_sub())) goto end;
 
 	ret = RT_OK;
 end:

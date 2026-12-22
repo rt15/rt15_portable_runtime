@@ -13,6 +13,11 @@
  * The scale is preserved: 1.0 and 1.00 have different representations but are considered to be equal.<br>
  * Scale must be less or equal to RT_DECIMAL_MAX_SCALE.
  * </p>
+ *
+ * <p>
+ * The coefficient magnitude must be less than 2^256 (about 1.158 * 10^77).<br>
+ * Any number with up to 77 significant digits fits, whatever the scale.
+ * </p>
  */
 
 #define RT_DECIMAL_MAX_SCALE 77
@@ -57,7 +62,7 @@ RT_API rt_s rt_decimal_create_from_large_n(struct rt_decimal *decimal, const str
 RT_API rt_s rt_decimal_set_scale(const struct rt_decimal *decimal, rt_un scale, struct rt_decimal *result);
 
 /**
- * Add <tt>decimal1</tt> and <tt>decimal2</tt> into <tt>result</tt>.
+ * Add <tt>decimal1</tt> and <tt>decimal2</tt> and store the result in <tt>result</tt>.
  *
  * <p>
  * The scale of the result is the maximum of the scales of <tt>decimal1</tt> and <tt>decimal2</tt>.
@@ -72,6 +77,23 @@ RT_API rt_s rt_decimal_set_scale(const struct rt_decimal *decimal, rt_un scale, 
  * </p>
  */
 RT_API rt_s rt_decimal_add(const struct rt_decimal *decimal1, const struct rt_decimal *decimal2, struct rt_decimal *result);
+
+/**
+ * Subtract <tt>decimal2</tt> from <tt>decimal1</tt> and store the result in <tt>result</tt>.
+ *
+ * <p>
+ * The scale of the result is the maximum of the scales of <tt>decimal1</tt> and <tt>decimal2</tt>.
+ * </p>
+ *
+ * <p>
+ * <tt>result</tt> can safely point to <tt>decimal1</tt> or <tt>decimal2</tt>.
+ * </p>
+ *
+ * <p>
+ * <tt>result</tt> is left unchanged in case of error.
+ * </p>
+ */
+RT_API rt_s rt_decimal_sub(const struct rt_decimal *decimal1, const struct rt_decimal *decimal2, struct rt_decimal *result);
 
 /**
  * Store the opposite of <tt>decimal</tt> in <tt>result</tt>.
